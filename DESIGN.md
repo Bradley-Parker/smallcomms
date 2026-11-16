@@ -17,7 +17,10 @@ This project delivers a **zero-install, zero-build, in-browser web application**
 | **Offline Operation** | Browser Cache Storage & IndexedDB persistence | Once loaded or pre-cached, the app and AI models function 100% offline in remote field areas. |
 | **Dictation UX** | Hold-to-Talk (PTT) via touch/mouse or keyboard `Spacebar` | Familiar radio mic paradigm; avoids accidental open mics and background chatter. |
 | **Data Fields** | Timestamp, Audio Clip, Auto-Transcript, and Editable User Notes | Keeps data entry fast and clutter-free without forcing rigid callsign forms during high-stress operations. |
-| **Data Retention** | Single continuous scratchpad saved to IndexedDB | Prevents accidental data loss on refresh; includes "Export to CSV" and "Clear Log" controls. |
+| **Data Retention & Transfer** | Single continuous scratchpad saved to IndexedDB; ZIP and JSON Export/Import | Full portability between laptops, tablets, and phones; exports ZIP containing raw audio files, CSV, and JSON manifest. |
+| **Microphone Lifecycle** | On-demand capture with immediate track release on PTT release | Never locks the OS microphone; prevents conflicts with Windows speech-to-text / keyboard dictation. |
+| **Model Download UX** | Aggregate multi-file asset tracker with monotonic progress | Eliminates jumpy percentages when concurrent ONNX shards and tokenizers download simultaneously. |
+| **Nerd / Debug Mode** | Configurable toggle displaying model, execution time, and RTF | Allows operators and evaluators to compare whisper-tiny.en vs whisper-base.en performance in the field. |
 | **Visual Design** | High-contrast clean modern theme (light background) | Clear sunlight readability and crisp card-based radio message hierarchy. |
 | **Browser Security Handling** | `file://` protocol detection banner + `run.bat` launcher | Informs operators when browser permissions block microphone access on `file://` URLs and provides an instant one-click local server launcher. |
 

@@ -7,14 +7,17 @@ A lightweight, zero-install in-browser web app designed for Search and Rescue (S
 ## ✨ Features
 
 - **Push-to-Talk (PTT) Dictation**: Hold the tactile mic button on screen or hold <kbd>Spacebar</kbd> to record radio transmissions.
+- **Instant Microphone Release**: Microphone hardware tracks are released the instant you release PTT, preventing OS locks and allowing Windows speech-to-text / keyboard dictation to work without conflict.
 - **On-Device Whisper Transcription**: Transcribes audio directly in your browser using `@xenova/transformers` (WebAssembly & WebGPU). Zero audio leaves your laptop or tablet.
-- **100% Offline Capable**: Model files and runtime are cached in the browser's storage. After initial setup, no internet or cellular coverage is needed.
+- **100% Offline Capable**: Model files and runtime are cached in browser storage with an intelligent, debounced multi-asset progress tracker (shows asset count and monotonic progress).
 - **Automatic Timestamping**: Every voice message and manual note is tagged with an accurate local timestamp.
 - **Embedded Audio Replay**: Re-listen to original radio transmissions anytime to verify callsigns, coordinates, or garbled speech.
 - **Editable Notes**: Whisper transcription immediately populates an editable field note box where you can fix names, add coordinates, or make corrections.
 - **Quick Manual Logging**: Type a written note and hit `Enter` when you can't or don't want to speak.
 - **Local Persistence**: All entries and audio clips persist in `IndexedDB`. Refreshing or closing the tab will not lose your data.
-- **Export to CSV**: Download your comms log in CSV format anytime for operational debriefs or ICS paperwork.
+- **Full ZIP Archive Export**: Download a single `.zip` containing all raw audio clips, `manifest.json`, and `comms_log.csv`.
+- **Device-to-Device Import**: Easily import `.zip` or `.json` archives onto any laptop, tablet, or phone to transfer or merge logs.
+- **"Nerd / Debug" Mode**: Toggle in Settings to see which Whisper model was used, inference duration, and Real-Time Factor (RTF) on each entry.
 
 ---
 
@@ -59,5 +62,7 @@ Before heading into the field with no internet:
 | **Stop & Transcribe** | Release the mouse/touch button or release the <kbd>Spacebar</kbd> |
 | **Manual Note** | Type in the text bar and press <kbd>Enter</kbd> |
 | **Edit Entry** | Click directly on the note text box under any card to make edits |
-| **Export Log** | Click **📥 Export CSV** in the top navigation bar |
+| **Export Log (ZIP / CSV / JSON)** | Click **📥 Export ▾** in the top navigation bar |
+| **Import Archive** | Click **📤 Import** to restore logs from another device |
+| **Nerd / Debug Mode** | Toggle in **⚙️ Settings** to view Whisper model, inference latency & RTF |
 | **Clear Scratchpad** | Click **🗑️ Clear** in the top navigation bar |

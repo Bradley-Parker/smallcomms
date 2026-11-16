@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SAR Comms Tracker</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📻</text></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📻</text></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root {
       --bg-primary: #f8fafc;
@@ -165,9 +168,78 @@
     .btn-danger {
       color: var(--accent-red);
     }
+
     .btn-danger:hover:not(:disabled) {
       background: #fef2f2;
       border-color: #fecaca;
+    }
+
+    /* Dropdown Menus */
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      margin-top: 0.35rem;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      min-width: 200px;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .dropdown-menu.show {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-surface-alt);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 0.25rem 0;
+    }
+
+    /* Nerd / Debug Stats Pill */
+    .nerd-stats-badge {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.5rem;
+      margin-top: 0.25rem;
     }
 
     /* Warning protocol Banner */
@@ -253,6 +325,21 @@
       color: #334155;
     }
 
+    .ptt-timer {
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #fee2e2;
+      display: none;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 0.1rem 0.5rem;
+      border-radius: var(--radius-full);
+    }
+
+    .ptt-button.recording .ptt-timer {
+      display: inline-block;
+    }
+
     .ptt-button .ptt-sub {
       font-size: 0.7rem;
       font-weight: 600;
@@ -294,7 +381,7 @@
       padding: 0.15rem 0.4rem;
       font-size: 0.75rem;
       font-weight: 700;
-      box-shadow: 0 1px 0 rgba(0,0,0,0.1);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
     }
 
     /* Manual Quick Text Bar */
@@ -607,8 +694,15 @@
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
     }
 
     /* Responsive adjustments */
@@ -616,27 +710,35 @@
       header {
         padding: 0.6rem 0.85rem;
       }
+
       .brand-title {
         font-size: 1rem;
       }
+
       .ptt-button {
         width: 150px;
         height: 150px;
       }
+
       .ptt-button .mic-icon {
         font-size: 2.4rem;
       }
+
       main {
         padding: 0.85rem;
       }
     }
   </style>
 </head>
+
 <body>
 
   <!-- file:// protocol warning banner -->
   <div id="protocol-warning">
-    ⚠️ <strong>Browser Security Notice:</strong> This page is opened via <code>file://</code>. Modern web browsers strictly disable microphone access and Web Workers on local file URLs. Please run <strong><code>run.bat</code></strong> or serve via <code>http://localhost:8000</code> to enable dictation and AI transcription.
+    ⚠️ <strong>Browser Security Notice:</strong> This page is opened via <code>file://</code>. Modern web browsers
+    strictly disable microphone access and Web Workers on local file URLs. Please run
+    <strong><code>run.bat</code></strong> or serve via <code>http://localhost:8000</code> to enable dictation and AI
+    transcription.
   </div>
 
   <!-- Header -->
@@ -656,13 +758,51 @@
       </div>
       <button id="btn-export-csv" class="btn" title="Export comms log to CSV">
         <span>📥</span> Export CSV
-      </button>
-      <button id="btn-clear-log" class="btn btn-danger" title="Clear all logs">
-        <span>🗑️</span> Clear
-      </button>
-      <button id="btn-open-settings" class="btn" title="Settings & Offline Models">
-        <span>⚙️</span>
-      </button>
+
+        <!-- Export Dropdown -->
+        <div class="dropdown">
+          <button id="btn-export-toggle" class="btn" title="Export comms log">
+            <span>📥</span> Export ▾
+          </button>
+          <div id="export-dropdown-menu" class="dropdown-menu">
+            <button id="btn-export-zip" class="dropdown-item">
+              <span>📦</span>
+              <div>
+                <div>Export Archive (ZIP)</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Audio files + CSV + JSON
+                </div>
+              </div>
+            </button>
+            <button id="btn-export-csv" class="dropdown-item">
+              <span>📊</span>
+              <div>
+                <div>Export CSV Only</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Spreadsheet for ICS logs
+                </div>
+              </div>
+            </button>
+            <button id="btn-export-json" class="dropdown-item">
+              <span>📄</span>
+              <div>
+                <div>Export JSON Backup</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Single portable backup</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Import Button and Hidden File Input -->
+        <button id="btn-import-trigger" class="btn" title="Import comms archive from another device">
+          <span>📤</span> Import
+        </button>
+        <input type="file" id="file-import-input" accept=".zip,.json" style="display:none;" />
+
+        <button id="btn-clear-log" class="btn btn-danger" title="Clear all logs">
+          <span>🗑️</span> Clear
+        </button>
+        <button id="btn-open-settings" class="btn" title="Settings & Offline Models">
+          <span>⚙️</span>
+        </button>
     </div>
   </header>
 
@@ -674,6 +814,7 @@
         <button id="ptt-btn" class="ptt-button" type="button" aria-label="Push to Talk" tabindex="0">
           <span class="mic-icon">🎙️</span>
           <span class="ptt-label" id="ptt-label">HOLD TO TALK</span>
+          <span class="ptt-timer" id="ptt-timer">00:00</span>
           <span class="ptt-sub" id="ptt-sub">Press &amp; Hold to Dictate</span>
         </button>
         <div class="ptt-instructions">
@@ -683,13 +824,8 @@
 
       <!-- Quick Manual Text Note Bar -->
       <form id="manual-entry-form" class="quick-text-bar">
-        <input 
-          type="text" 
-          id="manual-text-input" 
-          class="quick-text-input" 
-          placeholder="Or type a quick written log note here and press Enter..." 
-          autocomplete="off"
-        />
+        <input type="text" id="manual-text-input" class="quick-text-input"
+          placeholder="Or type a quick written log note here and press Enter..." autocomplete="off" />
         <button type="submit" class="btn" style="background:#1e293b; color:#fff; border-color:#1e293b;">
           <span>➕</span> Log Note
         </button>
@@ -745,418 +881,657 @@
             <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:0.25rem;">
               <span id="cache-progress-status">Downloading...</span>
               <span id="cache-progress-percent">0%</span>
+              <div id="cache-progress-box" style="display:none; margin-top:0.65rem;">
+                <div
+                  style="display:flex; justify-content:space-between; align-items:baseline; font-size:0.75rem; margin-bottom:0.35rem;">
+                  <span id="cache-progress-status"
+                    style="font-weight:600; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:75%;">Downloading...</span>
+                  <span id="cache-progress-percent" style="font-weight:700; color:var(--accent-blue);">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                  <div id="cache-progress-bar" class="progress-bar-fill"></div>
+                </div>
+                <div id="cache-progress-sub" style="font-size:0.7rem; color:var(--text-muted); margin-top:0.35rem;">
+                  Asset 0 of 0
+                </div>
+              </div>
             </div>
-            <div class="progress-bar-container">
-              <div id="cache-progress-bar" class="progress-bar-fill"></div>
-            </div>
-          </div>
-        </div>
 
-        <div class="form-group">
-          <label class="form-label">Storage &amp; Data Safety</label>
-          <div class="form-desc">
-            All audio recordings, auto-transcriptions, and user notes are stored locally in IndexedDB on this device.
+            <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 0.85rem;">
+              <label class="form-label" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                <input type="checkbox" id="check-nerd-mode" style="width:16px; height:16px; cursor:pointer;" />
+                <span>Show "Nerd / Debug" Stats on Entries</span>
+              </label>
+              <div class="form-desc">
+                Displays the Whisper model name, transcription inference time (seconds), and Real-Time Factor (RTF) on
+                each log card.
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Storage &amp; Data Safety</label>
+              <div class="form-desc">
+                All audio recordings, auto-transcriptions, and user notes are stored locally in IndexedDB on this
+                device.
+                All audio recordings, auto-transcriptions, and user notes are stored locally in IndexedDB on this
+                device. Use <strong>Export Archive (ZIP)</strong> to back up or move logs to another device.
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- IndexedDB and Comms Application Logic -->
-  <script type="module">
-    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+      <!-- IndexedDB and Comms Application Logic -->
+      <script type="module">
+        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
 
-    // Configure Transformers.js to use browser Cache API
-    env.allowLocalModels = false;
-    env.useBrowserCache = true;
+        // Configure Transformers.js to use browser Cache API
+        env.allowLocalModels = false;
+        env.useBrowserCache = true;
 
-    // Check file:// security warning
-    if (window.location.protocol === 'file:') {
-      document.getElementById('protocol-warning').style.display = 'block';
-    }
-
-    /* =========================================================================
-       1. IndexedDB Database Operations
-       ========================================================================= */
-    const DB_NAME = 'SAR_Comms_DB';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'comms_entries';
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-            store.createIndex('timestamp', 'timestamp', { unique: false });
-          }
-        };
-        req.onsuccess = (e) => resolve(e.target.result);
-        req.onerror = (e) => reject(e.target.error);
-      });
-    }
-
-    async function dbGetAllEntries() {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function dbSaveEntry(entry) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.put(entry);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function dbDeleteEntry(id) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.delete(id);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function dbClearAll() {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.clear();
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    /* =========================================================================
-       2. AI Model Pipeline (Whisper via Transformers.js)
-       ========================================================================= */
-    let currentModelId = localStorage.getItem('sar_whisper_model') || 'Xenova/whisper-tiny.en';
-    let transcriber = null;
-    let isModelLoading = false;
-
-    const modelBadge = document.getElementById('model-badge');
-    const modelBadgeText = document.getElementById('model-badge-text');
-
-    function updateModelBadge(status, label) {
-      modelBadge.className = `status-badge ${status}`;
-      modelBadgeText.textContent = label;
-    }
-
-    async function getTranscriber(progressCallback) {
-      if (transcriber && transcriber.modelId === currentModelId) {
-        return transcriber;
-      }
-      isModelLoading = true;
-      updateModelBadge('busy', `Loading ${currentModelId.split('/')[1]}...`);
-
-      try {
-        const pipe = await pipeline('automatic-speech-recognition', currentModelId, {
-          progress_callback: (p) => {
-            if (progressCallback) progressCallback(p);
-            if (p.status === 'progress' && p.file && p.file.endsWith('.onnx')) {
-              const pct = Math.round(p.progress || 0);
-              updateModelBadge('busy', `Loading Model ${pct}%`);
-            }
-          }
-        });
-        pipe.modelId = currentModelId;
-        transcriber = pipe;
-        isModelLoading = false;
-        updateModelBadge('ready', `AI Ready (${currentModelId.split('/')[1]})`);
-        return transcriber;
-      } catch (err) {
-        console.error('Failed to load transcription model:', err);
-        isModelLoading = false;
-        updateModelBadge('warning', 'Model Error');
-        throw err;
-      }
-    }
-
-    // Convert raw audio blob to 16kHz mono Float32Array required by Whisper
-    async function convertAudioBlobToFloat32(audioBlob) {
-      const arrayBuffer = await audioBlob.arrayBuffer();
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const decodedBuffer = await audioCtx.decodeAudioData(arrayBuffer);
-      
-      let float32Data;
-      const targetSampleRate = 16000;
-      if (decodedBuffer.sampleRate !== targetSampleRate) {
-        // Resample using OfflineAudioContext with integer frame count
-        const frameCount = Math.max(1, Math.ceil(decodedBuffer.duration * targetSampleRate));
-        const offlineCtx = new OfflineAudioContext(1, frameCount, targetSampleRate);
-        const source = offlineCtx.createBufferSource();
-        source.buffer = decodedBuffer;
-        source.connect(offlineCtx.destination);
-        source.start(0);
-        const resampled = await offlineCtx.startRendering();
-        float32Data = resampled.getChannelData(0);
-      } else {
-        float32Data = decodedBuffer.getChannelData(0);
-      }
-      if (audioCtx.state !== 'closed') {
-        await audioCtx.close();
-      }
-      return float32Data;
-    }
-
-    async function transcribeAudio(audioBlob, entryId) {
-      try {
-        const pipe = await getTranscriber();
-        const audioData = await convertAudioBlobToFloat32(audioBlob);
-        const result = await pipe(audioData, {
-          chunk_length_s: 30,
-          stride_length_s: 5,
-          language: 'english',
-          task: 'transcribe'
-        });
-
-        const transcriptText = (result && result.text) ? result.text.trim() : '(No speech detected)';
-        
-        // Update entry in DB
-        const entries = await dbGetAllEntries();
-        const entry = entries.find(e => e.id === entryId);
-        if (entry) {
-          entry.transcript = transcriptText;
-          entry.isTranscribing = false;
-          // If user hasn't added notes yet, pre-populate user notes with transcript for easy editing
-          if (!entry.userNotes) {
-            entry.userNotes = transcriptText;
-          }
-          await dbSaveEntry(entry);
-          updateEntryCardInDOM(entry);
+        // Check file:// security warning
+        if (window.location.protocol === 'file:') {
+          document.getElementById('protocol-warning').style.display = 'block';
         }
-      } catch (err) {
-        console.error('Transcription error:', err);
-        const entries = await dbGetAllEntries();
-        const entry = entries.find(e => e.id === entryId);
-        if (entry) {
-          entry.transcript = '(Transcription failed: ' + (err.message || 'Error') + ')';
-          entry.isTranscribing = false;
-          await dbSaveEntry(entry);
-          updateEntryCardInDOM(entry);
-        }
-      }
-    }
 
-    /* =========================================================================
-       3. Audio Capture & Push-to-Talk (PTT)
-       ========================================================================= */
-    let mediaRecorder = null;
-    let audioStream = null;
-    let audioChunks = [];
-    let isRecording = false;
-    let recordingStartTime = null;
+        /* =========================================================================
+           1. IndexedDB Database Operations
+           ========================================================================= */
+        const DB_NAME = 'SAR_Comms_DB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'comms_entries';
 
-    const pttBtn = document.getElementById('ptt-btn');
-    const pttLabel = document.getElementById('ptt-label');
-    const pttSub = document.getElementById('ptt-sub');
-
-    async function initAudioStream() {
-      if (!audioStream) {
-        try {
-          audioStream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true
-            }
+        function openDB() {
+          return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                store.createIndex('timestamp', 'timestamp', { unique: false });
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = (e) => reject(e.target.error);
           });
-        } catch (err) {
-          console.error('Microphone access denied or error:', err);
-          alert('Microphone access is required for Push-to-Talk.\n\nNote: If opened as a local file (file://), browser security strictly forbids microphone access. Please use run.bat to launch via http://localhost.');
-          throw err;
         }
-      }
+
+        async function dbGetAllEntries() {
+          const db = await openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+        }
+
+        async function dbSaveEntry(entry) {
+          const db = await openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.put(entry);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        }
+
+        async function dbDeleteEntry(id) {
+          const db = await openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.delete(id);
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+          });
+        }
+
+        async function dbClearAll() {
+          const db = await openDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.clear();
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.error);
+          });
+        }
+
+        /* =========================================================================
+           2. AI Model Pipeline (Whisper via Transformers.js)
+           ========================================================================= */
+        let currentModelId = localStorage.getItem('sar_whisper_model') || 'Xenova/whisper-tiny.en';
+        let nerdModeEnabled = localStorage.getItem('sar_nerd_mode') === 'true';
+        let transcriber = null;
+        let isModelLoading = false;
+
+        const modelBadge = document.getElementById('model-badge');
+        const modelBadgeText = document.getElementById('model-badge-text');
+
+        function updateModelBadge(status, label) {
+          modelBadge.className = `status-badge ${status}`;
+          modelBadgeText.textContent = label;
+        }
+
+        /* Debounced & Monotonic Asset Progress Tracker */
+        class AssetProgressTracker {
+          constructor(onUpdate) {
+            this.onUpdate = onUpdate;
+            this.assets = new Map();
+            this.lastUpdate = 0;
+            this.timeout = null;
+            this.maxPercent = 0;
+          }
+
+          handle(p) {
+            if (!p) return;
+            const file = p.file ? p.file.split('/').pop() : 'model-asset';
+
+            if (p.status === 'initiate') {
+              if (!this.assets.has(p.file)) {
+                this.assets.set(p.file, { name: file, loaded: 0, total: 0, done: false });
+              }
+            } else if (p.status === 'progress') {
+              const item = this.assets.get(p.file) || { name: file, loaded: 0, total: 0, done: false };
+              item.loaded = p.loaded || 0;
+              item.total = p.total || 0;
+              item.progress = p.progress || 0;
+              this.assets.set(p.file, item);
+            } else if (p.status === 'done') {
+              const item = this.assets.get(p.file) || { name: file, loaded: 1, total: 1, done: true };
+              item.done = true;
+              if (item.total > 0) item.loaded = item.total;
+              this.assets.set(p.file, item);
+            }
+
+            this.throttleUpdate(file, p.progress);
+          }
+
+          throttleUpdate(activeFileName, itemProgress) {
+            const now = performance.now();
+            if (now - this.lastUpdate > 75) {
+              this.lastUpdate = now;
+              this.render(activeFileName, itemProgress);
+            } else if (!this.timeout) {
+              this.timeout = setTimeout(() => {
+                this.timeout = null;
+                this.lastUpdate = performance.now();
+                this.render(activeFileName, itemProgress);
+              }, 75);
+            }
+          }
+
+          render(activeFileName, itemProgress) {
+            const list = Array.from(this.assets.values());
+            const totalCount = Math.max(list.length, 1);
+            const doneCount = list.filter(a => a.done).length;
+
+            let totalBytes = 0;
+            let loadedBytes = 0;
+            for (const a of list) {
+              if (a.total > 0) {
+                totalBytes += a.total;
+                loadedBytes += a.loaded;
+              }
+            }
+
+            let calculatedPercent = 0;
+            if (totalBytes > 0) {
+              calculatedPercent = Math.round((loadedBytes / totalBytes) * 100);
+            } else {
+              calculatedPercent = Math.round((doneCount / totalCount) * 100);
+            }
+
+            if (calculatedPercent > this.maxPercent) {
+              this.maxPercent = calculatedPercent;
+            }
+            const safePercent = Math.min(100, Math.max(this.maxPercent, calculatedPercent));
+            const currentItemNumber = Math.min(totalCount, doneCount + (doneCount < totalCount ? 1 : 0));
+            const activeProgressStr = (itemProgress !== undefined && !isNaN(itemProgress)) ? ` (${Math.round(itemProgress)}%)` : '';
+
+            this.onUpdate({
+              percent: safePercent,
+              doneCount,
+              totalCount,
+              activeFileName: activeFileName || 'asset',
+              statusText: `Asset ${currentItemNumber} of ${totalCount}: ${activeFileName}${activeProgressStr}`,
+              subText: `Assets loaded: ${doneCount} of ${totalCount} • Overall ${safePercent}%`
+            });
+          }
+        }
+
+        async function getTranscriber(progressCallback) {
+          if (transcriber && transcriber.modelId === currentModelId) {
+            return transcriber;
+          }
+          isModelLoading = true;
+          updateModelBadge('busy', `Loading ${currentModelId.split('/')[1]}...`);
+
+          const tracker = new AssetProgressTracker((info) => {
+            updateModelBadge('busy', `Loading AI ${info.percent}% (${info.doneCount}/${info.totalCount})`);
+            if (progressCallback) progressCallback(info);
+          });
+
+          try {
+            const pipe = await pipeline('automatic-speech-recognition', currentModelId, {
+              progress_callback: (p) => {
+                if (progressCallback) progressCallback(p);
+                if (p.status === 'progress' && p.file && p.file.endsWith('.onnx')) {
+                  const pct = Math.round(p.progress || 0);
+                  updateModelBadge('busy', `Loading Model ${pct}%`);
+                }
+                tracker.handle(p);
+              }
+            });
+            pipe.modelId = currentModelId;
+            transcriber = pipe;
+            isModelLoading = false;
+            updateModelBadge('ready', `AI Ready (${currentModelId.split('/')[1]})`);
+            return transcriber;
+          } catch (err) {
+            console.error('Failed to load transcription model:', err);
+            isModelLoading = false;
+            updateModelBadge('warning', 'Model Error');
+            throw err;
+          }
+        }
+
+        // Convert raw audio blob to 16kHz mono Float32Array required by Whisper
+        async function convertAudioBlobToFloat32(audioBlob) {
+          const arrayBuffer = await audioBlob.arrayBuffer();
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const decodedBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+          let float32Data;
+          const targetSampleRate = 16000;
+          if (decodedBuffer.sampleRate !== targetSampleRate) {
+            // Resample using OfflineAudioContext with integer frame count
+            const frameCount = Math.max(1, Math.ceil(decodedBuffer.duration * targetSampleRate));
+            const offlineCtx = new OfflineAudioContext(1, frameCount, targetSampleRate);
+            const source = offlineCtx.createBufferSource();
+            source.buffer = decodedBuffer;
+            source.connect(offlineCtx.destination);
+            source.start(0);
+            const resampled = await offlineCtx.startRendering();
+            float32Data = resampled.getChannelData(0);
+          } else {
+            float32Data = decodedBuffer.getChannelData(0);
+          }
+          if (audioCtx.state !== 'closed') {
+            await audioCtx.close();
+          }
+          return float32Data;
+        }
+
+        async function transcribeAudio(audioBlob, entryId) {
+          const t0 = performance.now();
+          try {
+            const pipe = await getTranscriber();
+            const audioData = await convertAudioBlobToFloat32(audioBlob);
+            const result = await pipe(audioData, {
+              chunk_length_s: 30,
+              stride_length_s: 5,
+              language: 'english',
+              task: 'transcribe'
+            });
+
+            const elapsedSec = ((performance.now() - t0) / 1000).toFixed(2);
+            const transcriptText = (result && result.text) ? result.text.trim() : '(No speech detected)';
+
+            // Update entry in DB
+            const entries = await dbGetAllEntries();
+            const entry = entries.find(e => e.id === entryId);
+            if (entry) {
+              entry.transcript = transcriptText;
+              entry.isTranscribing = false;
+              entry.modelUsed = currentModelId.split('/')[1];
+              entry.inferenceSec = elapsedSec;
+              if (entry.durationSec && Number(entry.durationSec) > 0) {
+                entry.rtf = (Number(elapsedSec) / Number(entry.durationSec)).toFixed(2);
+              }
+              // If user hasn't added notes yet, pre-populate user notes with transcript for easy editing
+              if (!entry.userNotes) {
+                entry.userNotes = transcriptText;
+              }
+              await dbSaveEntry(entry);
+              updateEntryCardInDOM(entry);
+            }
+          } catch (err) {
+            console.error('Transcription error:', err);
+            const entries = await dbGetAllEntries();
+            const entry = entries.find(e => e.id === entryId);
+            if (entry) {
+              entry.transcript = '(Transcription failed: ' + (err.message || 'Error') + ')';
+              entry.isTranscribing = false;
+              await dbSaveEntry(entry);
+              updateEntryCardInDOM(entry);
+            }
+          }
+        }
+
+        /* =========================================================================
+           3. Audio Capture & Push-to-Talk (PTT)
+           ========================================================================= */
+        let mediaRecorder = null;
+        let audioStream = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let recordingStartTime = null;
+        let timerInterval = null;
+        let audioMeterCtx = null;
+        let analyserNode = null;
+        let animFrameId = null;
+
+        const pttBtn = document.getElementById('ptt-btn');
+        const pttLabel = document.getElementById('ptt-label');
+        const pttSub = document.getElementById('ptt-sub');
+        const pttTimer = document.getElementById('ptt-timer');
+
+        function playBeep(freq = 880, duration = 0.06) {
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + duration);
+          } catch (e) {
+            // AudioContext not permitted or muted
+          }
+        }
+
+        async function initAudioStream() {
+          if (!audioStream) {
+            function releaseMicrophone() {
+              if (audioStream) {
+                try {
+                  audioStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                      echoCancellation: true,
+                      noiseSuppression: true,
+                      autoGainControl: true
+                    }
+          audioStream.getTracks().forEach(track => {
+                      track.stop();
+                    });
+                  } catch (err) {
+                    console.error('Microphone access denied or error:', err);
+                    alert('Microphone access is required for Push-to-Talk.\n\nNote: If opened as a local file (file://), browser security strictly forbids microphone access. Please use run.bat to launch via http://localhost.');
+                    throw err;
+                  } catch (e) {
+                    console.warn('Error releasing audio tracks:', e);
+                  }
+                  audioStream = null;
+                }
       return audioStream;
-    }
+                stopLiveAudioMeter();
+              }
 
-    async function startRecording() {
-      if (isRecording) return;
-      try {
-        const stream = await initAudioStream();
-        audioChunks = [];
-        
-        // Pick best supported MIME type
-        let mimeType = 'audio/webm';
-        if (!MediaRecorder.isTypeSupported('audio/webm')) {
-          if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
-          else if (MediaRecorder.isTypeSupported('audio/ogg')) mimeType = 'audio/ogg';
-        }
+              async function initAudioStream() {
+                try {
+                  const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                      echoCancellation: true,
+                      noiseSuppression: true,
+                      autoGainControl: true
+                    }
+                  });
+                  audioStream = stream;
+                  return stream;
+                } catch (err) {
+                  console.error('Microphone access denied or error:', err);
+                  releaseMicrophone();
+                  alert('Microphone access is required for Push-to-Talk.\n\nNote: If opened as a local file (file://), browser security strictly forbids microphone access. Please use run.bat to launch via http://localhost.');
+                  throw err;
+                }
+              }
 
-        mediaRecorder = new MediaRecorder(stream, { mimeType });
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
+              function startLiveAudioMeter(stream) {
+                try {
+                  audioMeterCtx = new (window.AudioContext || window.webkitAudioContext)();
+                  const source = audioMeterCtx.createMediaStreamSource(stream);
+                  analyserNode = audioMeterCtx.createAnalyser();
+                  analyserNode.fftSize = 64;
+                  source.connect(analyserNode);
 
-        mediaRecorder.onstart = () => {
-          isRecording = true;
-          recordingStartTime = Date.now();
-          pttBtn.classList.add('recording');
-          pttLabel.textContent = 'TRANSMITTING';
-          pttSub.textContent = 'Release when finished';
-        };
+                  const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+                  const updateMeter = () => {
+                    if (!isRecording) return;
+                    analyserNode.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+                    const avg = sum / dataArray.length;
+                    // Dynamically scale glow and border on PTT button
+                    const glow = Math.min(24, Math.round((avg / 255) * 24));
+                    pttBtn.style.boxShadow = `0 0 0 ${8 + glow / 2}px rgba(239, 68, 68, ${0.25 + glow / 60}), 0 8px 24px rgba(220, 38, 38, 0.4)`;
+                    animFrameId = requestAnimationFrame(updateMeter);
+                  };
+                  updateMeter();
+                } catch (e) {
+                  console.warn('Audio meter initialization skipped:', e);
+                }
+              }
 
-        mediaRecorder.start(100);
-      } catch (e) {
-        console.error('Could not start recording:', e);
-      }
-    }
+              function stopLiveAudioMeter() {
+                if (animFrameId) cancelAnimationFrame(animFrameId);
+                if (audioMeterCtx && audioMeterCtx.state !== 'closed') {
+                  audioMeterCtx.close().catch(() => { });
+                  try { audioMeterCtx.close(); } catch (e) { }
+                }
+                audioMeterCtx = null;
+                analyserNode = null;
+                pttBtn.style.boxShadow = '';
+              }
 
-    async function stopRecording() {
-      if (!isRecording || !mediaRecorder) return;
-      
-      const duration = (Date.now() - recordingStartTime) / 1000;
-      isRecording = false;
-      pttBtn.classList.remove('recording');
-      pttLabel.textContent = 'HOLD TO TALK';
-      pttSub.textContent = 'Press & Hold to Dictate';
+              async function startRecording() {
+                if (isRecording) return;
+                try {
+                  const stream = await initAudioStream();
+                  audioChunks = [];
 
-      mediaRecorder.onstop = async () => {
-        if (duration < 0.4) {
-          // Accidental quick click, ignore
-          return;
-        }
+                  // Pick best supported MIME type
+                  let mimeType = 'audio/webm';
+                  if (!MediaRecorder.isTypeSupported('audio/webm')) {
+                    if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+                    else if (MediaRecorder.isTypeSupported('audio/ogg')) mimeType = 'audio/ogg';
+                  }
 
-        const mimeType = mediaRecorder.mimeType || 'audio/webm';
-        const audioBlob = new Blob(audioChunks, { type: mimeType });
-        
-        // Create new entry
-        const entryId = 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-        const now = new Date();
-        const newEntry = {
-          id: entryId,
-          timestamp: now.toISOString(),
-          displayTime: formatTime(now),
-          audioBlob: audioBlob,
-          transcript: '',
-          userNotes: '',
-          isTranscribing: true,
-          durationSec: duration.toFixed(1)
-        };
+                  mediaRecorder = new MediaRecorder(stream, { mimeType });
+                  mediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) audioChunks.push(e.data);
+                  };
 
-        await dbSaveEntry(newEntry);
-        renderEntries();
+                  mediaRecorder.onstart = () => {
+                    isRecording = true;
+                    recordingStartTime = Date.now();
+                    playBeep(920, 0.05); // Mic click tone
+                    pttBtn.classList.add('recording');
+                    pttLabel.textContent = 'TRANSMITTING';
+                    pttSub.textContent = 'Release when finished';
+                    pttTimer.textContent = '00:00';
 
-        // Trigger Whisper transcription in background
-        transcribeAudio(audioBlob, entryId);
-      };
+                    timerInterval = setInterval(() => {
+                      const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+                      const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                      const s = String(elapsed % 60).padStart(2, '0');
+                      pttTimer.textContent = `${m}:${s}`;
+                    }, 250);
 
-      mediaRecorder.stop();
-    }
+                    startLiveAudioMeter(stream);
+                  };
 
-    // PTT Mouse Events
-    pttBtn.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-      startRecording();
-    });
-    pttBtn.addEventListener('mouseup', (e) => {
-      e.preventDefault();
-      stopRecording();
-    });
-    pttBtn.addEventListener('mouseleave', () => {
-      if (isRecording) stopRecording();
-    });
+                  mediaRecorder.start(100);
+                } catch (e) {
+                  console.error('Could not start recording:', e);
+                  releaseMicrophone();
+                }
+              }
 
-    // PTT Touch Events (Mobile/Tablet)
-    pttBtn.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      startRecording();
-    }, { passive: false });
-    pttBtn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      stopRecording();
-    }, { passive: false });
-    pttBtn.addEventListener('touchcancel', () => {
-      if (isRecording) stopRecording();
-    });
+              async function stopRecording() {
+                if (!isRecording || !mediaRecorder) return;
+                if (!isRecording || !mediaRecorder) {
+                  releaseMicrophone();
+                  return;
+                }
 
-    // Spacebar PTT shortcut (when not typing in an input/textarea)
-    let spaceKeyDown = false;
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && !spaceKeyDown) {
-        const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-        if (tag !== 'input' && tag !== 'textarea') {
-          e.preventDefault();
-          spaceKeyDown = true;
-          startRecording();
-        }
-      }
-    });
+                const duration = (Date.now() - recordingStartTime) / 1000;
+                isRecording = false;
+                playBeep(640, 0.06); // Release roger tone
+                clearInterval(timerInterval);
+                stopLiveAudioMeter();
 
-    window.addEventListener('keyup', (e) => {
-      if (e.code === 'Space' && spaceKeyDown) {
-        e.preventDefault();
-        spaceKeyDown = false;
-        stopRecording();
-      }
-    });
+                pttBtn.classList.remove('recording');
+                pttLabel.textContent = 'HOLD TO TALK';
+                pttSub.textContent = 'Press & Hold to Dictate';
 
-    /* =========================================================================
-       4. Manual Written Log Entry
-       ========================================================================= */
-    const manualForm = document.getElementById('manual-entry-form');
-    const manualInput = document.getElementById('manual-text-input');
+                mediaRecorder.onstop = async () => {
+                  // Instantly release microphone hardware so other apps (keyboard dictation) can use it
+                  releaseMicrophone();
 
-    manualForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const text = manualInput.value.trim();
-      if (!text) return;
+                  if (duration < 0.4) {
+                    // Accidental quick tap, ignore
+                    return;
+                  }
 
-      const now = new Date();
-      const newEntry = {
-        id: 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-        timestamp: now.toISOString(),
-        displayTime: formatTime(now),
-        audioBlob: null,
-        transcript: '',
-        userNotes: text,
-        isTranscribing: false,
-        durationSec: null
-      };
+                  const mimeType = mediaRecorder.mimeType || 'audio/webm';
+                  const audioBlob = new Blob(audioChunks, { type: mimeType });
 
-      await dbSaveEntry(newEntry);
-      manualInput.value = '';
-      renderEntries();
-    });
+                  // Create new entry
+                  const entryId = 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                  const now = new Date();
+                  const newEntry = {
+                    id: entryId,
+                    timestamp: now.toISOString(),
+                    displayTime: formatTime(now),
+                    audioBlob: audioBlob,
+                    transcript: '',
+                    userNotes: '',
+                    isTranscribing: true,
+                    durationSec: duration.toFixed(1)
+                  };
 
-    /* =========================================================================
-       5. Feed Rendering & UI Management
-       ========================================================================= */
-    const feedContainer = document.getElementById('feed-container');
-    const emptyState = document.getElementById('empty-state');
-    const entryCountBadge = document.getElementById('entry-count-badge');
+                  await dbSaveEntry(newEntry);
+                  renderEntries();
 
-    function formatTime(dateObj) {
-      const d = (typeof dateObj === 'string') ? new Date(dateObj) : dateObj;
-      const hours = String(d.getHours()).padStart(2, '0');
-      const mins = String(d.getMinutes()).padStart(2, '0');
-      const secs = String(d.getSeconds()).padStart(2, '0');
-      return `${hours}:${mins}:${secs}`;
-    }
+                  // Trigger Whisper transcription in background
+                  transcribeAudio(audioBlob, entryId);
+                };
 
-    function createEntryCardHTML(entry) {
-      const audioPlayerHtml = entry.audioBlob ? `
+                mediaRecorder.stop();
+                try {
+                  mediaRecorder.stop();
+                } catch (e) {
+                  releaseMicrophone();
+                }
+              }
+
+              // PTT Mouse Events
+              pttBtn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                startRecording();
+              });
+              pttBtn.addEventListener('mouseup', (e) => {
+                e.preventDefault();
+                stopRecording();
+              });
+              pttBtn.addEventListener('mouseleave', () => {
+                if (isRecording) stopRecording();
+              });
+
+              // PTT Touch Events (Mobile/Tablet)
+              pttBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                startRecording();
+              }, { passive: false });
+              pttBtn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                stopRecording();
+              }, { passive: false });
+              pttBtn.addEventListener('touchcancel', () => {
+                if (isRecording) stopRecording();
+              });
+
+              // Spacebar PTT shortcut (when not typing in an input/textarea)
+              let spaceKeyDown = false;
+              window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && !spaceKeyDown) {
+                  const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+                  if (tag !== 'input' && tag !== 'textarea') {
+                    e.preventDefault();
+                    spaceKeyDown = true;
+                    startRecording();
+                  }
+                }
+              });
+
+              window.addEventListener('keyup', (e) => {
+                if (e.code === 'Space' && spaceKeyDown) {
+                  e.preventDefault();
+                  spaceKeyDown = false;
+                  stopRecording();
+                }
+              });
+
+              /* =========================================================================
+                 4. Manual Written Log Entry
+                 ========================================================================= */
+              const manualForm = document.getElementById('manual-entry-form');
+              const manualInput = document.getElementById('manual-text-input');
+
+              manualForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const text = manualInput.value.trim();
+                if (!text) return;
+
+                const now = new Date();
+                const newEntry = {
+                  id: 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                  timestamp: now.toISOString(),
+                  displayTime: formatTime(now),
+                  audioBlob: null,
+                  transcript: '',
+                  userNotes: text,
+                  isTranscribing: false,
+                  durationSec: null
+                };
+
+                await dbSaveEntry(newEntry);
+                manualInput.value = '';
+                renderEntries();
+              });
+
+              /* =========================================================================
+                 5. Feed Rendering & UI Management
+                 ========================================================================= */
+              const feedContainer = document.getElementById('feed-container');
+              const emptyState = document.getElementById('empty-state');
+              const entryCountBadge = document.getElementById('entry-count-badge');
+
+              function formatTime(dateObj) {
+                const d = (typeof dateObj === 'string') ? new Date(dateObj) : dateObj;
+                const hours = String(d.getHours()).padStart(2, '0');
+                const mins = String(d.getMinutes()).padStart(2, '0');
+                const secs = String(d.getSeconds()).padStart(2, '0');
+                return `${hours}:${mins}:${secs}`;
+              }
+
+              function createEntryCardHTML(entry) {
+                const audioPlayerHtml = entry.audioBlob ? `
         <div class="audio-player-container">
           <audio controls src="${URL.createObjectURL(entry.audioBlob)}"></audio>
           ${entry.durationSec ? `<span style="font-size:0.75rem; color:#64748b; font-weight:600;">${entry.durationSec}s</span>` : ''}
         </div>
       ` : '';
 
-      const transcriptHtml = entry.audioBlob ? `
+                const transcriptHtml = entry.audioBlob ? `
         ${entry.isTranscribing ? `
           <div class="transcript-box placeholder">
             <span class="status-dot" style="background:#2563eb; width:8px; height:8px; border-radius:50%; animation:pulse 0.8s infinite;"></span>
@@ -1169,7 +1544,16 @@
         `}
       ` : '';
 
-      return `
+                const nerdHtml = nerdModeEnabled ? `
+        <div class="nerd-stats-badge">
+          <span>🤓 <strong>Model:</strong> ${escapeHtml(entry.modelUsed || currentModelId.split('/')[1])}</span>
+          <span>•</span>
+          <span>⚡ <strong>Infer:</strong> ${entry.inferenceSec ? entry.inferenceSec + 's' : 'N/A'}</span>
+          ${entry.rtf ? `<span>(${entry.rtf}x RTF)</span>` : ''}
+        </div>
+      ` : '';
+
+                return `
         <article class="entry-card ${entry.isTranscribing ? 'transcribing' : ''}" id="card-${entry.id}">
           <div class="entry-meta">
             <div class="entry-timestamp">
@@ -1183,6 +1567,7 @@
 
           ${audioPlayerHtml}
           ${transcriptHtml}
+          ${nerdHtml}
 
           <div class="entry-notes-box">
             <label class="entry-notes-label" for="notes-${entry.id}">Log Note / Edited Transcript</label>
@@ -1196,233 +1581,546 @@
           </div>
         </article>
       `;
-    }
+              }
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
+              function escapeHtml(str) {
+                if (!str) return '';
+                return String(str)
+                  .replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;')
+                  .replace(/"/g, '&quot;')
+                  .replace(/'/g, '&#039;');
+              }
 
-    async function renderEntries() {
-      const entries = await dbGetAllEntries();
-      // Sort newest at the top
-      entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+              async function renderEntries() {
+                const entries = await dbGetAllEntries();
+                // Sort newest at the top
+                entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-      entryCountBadge.textContent = entries.length;
+                entryCountBadge.textContent = entries.length;
 
-      if (entries.length === 0) {
-        feedContainer.innerHTML = '';
-        feedContainer.appendChild(emptyState);
-        return;
-      }
+                if (entries.length === 0) {
+                  feedContainer.innerHTML = '';
+                  feedContainer.appendChild(emptyState);
+                  return;
+                }
 
-      feedContainer.innerHTML = entries.map(createEntryCardHTML).join('');
+                feedContainer.innerHTML = entries.map(createEntryCardHTML).join('');
 
-      // Auto-resize textareas and wire up change listeners
-      feedContainer.querySelectorAll('.entry-notes-input').forEach(textarea => {
-        autoResizeTextarea(textarea);
-        textarea.addEventListener('input', () => {
-          autoResizeTextarea(textarea);
-        });
-        textarea.addEventListener('change', async (e) => {
-          const id = e.target.getAttribute('data-id');
-          const value = e.target.value;
-          const all = await dbGetAllEntries();
-          const target = all.find(item => item.id === id);
-          if (target) {
-            target.userNotes = value;
-            await dbSaveEntry(target);
-          }
-        });
-      });
+                // Auto-resize textareas and wire up change listeners
+                feedContainer.querySelectorAll('.entry-notes-input').forEach(textarea => {
+                  autoResizeTextarea(textarea);
+                  textarea.addEventListener('input', () => {
+                    autoResizeTextarea(textarea);
+                  });
+                  textarea.addEventListener('change', async (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    const value = e.target.value;
+                    const all = await dbGetAllEntries();
+                    const target = all.find(item => item.id === id);
+                    if (target) {
+                      target.userNotes = value;
+                      await dbSaveEntry(target);
+                    }
+                  });
+                });
 
-      // Wire delete buttons
-      feedContainer.querySelectorAll('[data-action="delete"]').forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          const id = e.currentTarget.getAttribute('data-id');
-          if (confirm('Delete this comms entry?')) {
-            await dbDeleteEntry(id);
-            renderEntries();
-          }
-        });
-      });
-    }
+                // Wire delete buttons
+                feedContainer.querySelectorAll('[data-action="delete"]').forEach(btn => {
+                  btn.addEventListener('click', async (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    if (confirm('Delete this comms entry?')) {
+                      await dbDeleteEntry(id);
+                      renderEntries();
+                    }
+                  });
+                });
+              }
 
-    function autoResizeTextarea(el) {
-      el.style.height = 'auto';
-      el.style.height = (el.scrollHeight) + 'px';
-    }
+              function autoResizeTextarea(el) {
+                el.style.height = 'auto';
+                el.style.height = (el.scrollHeight) + 'px';
+              }
 
-    function updateEntryCardInDOM(entry) {
-      const existing = document.getElementById(`card-${entry.id}`);
-      if (existing) {
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = createEntryCardHTML(entry);
-        const newCard = tempDiv.firstElementChild;
-        existing.replaceWith(newCard);
+              function updateEntryCardInDOM(entry) {
+                const existing = document.getElementById(`card-${entry.id}`);
+                if (existing) {
+                  const tempDiv = document.createElement('div');
+                  tempDiv.innerHTML = createEntryCardHTML(entry);
+                  const newCard = tempDiv.firstElementChild;
+                  existing.replaceWith(newCard);
 
-        // Wire listener on updated card
-        const textarea = newCard.querySelector('.entry-notes-input');
-        if (textarea) {
-          autoResizeTextarea(textarea);
-          textarea.addEventListener('input', () => autoResizeTextarea(textarea));
-          textarea.addEventListener('change', async (e) => {
-            const all = await dbGetAllEntries();
-            const target = all.find(item => item.id === entry.id);
-            if (target) {
-              target.userNotes = e.target.value;
-              await dbSaveEntry(target);
-            }
-          });
-        }
+                  // Wire listener on updated card
+                  const textarea = newCard.querySelector('.entry-notes-input');
+                  if (textarea) {
+                    autoResizeTextarea(textarea);
+                    textarea.addEventListener('input', () => autoResizeTextarea(textarea));
+                    textarea.addEventListener('change', async (e) => {
+                      const all = await dbGetAllEntries();
+                      const target = all.find(item => item.id === entry.id);
+                      if (target) {
+                        target.userNotes = e.target.value;
+                        await dbSaveEntry(target);
+                      }
+                    });
+                  }
 
-        const delBtn = newCard.querySelector('[data-action="delete"]');
-        if (delBtn) {
-          delBtn.addEventListener('click', async () => {
-            if (confirm('Delete this comms entry?')) {
-              await dbDeleteEntry(entry.id);
-              renderEntries();
-            }
-          });
-        }
-      } else {
-        renderEntries();
-      }
-    }
+                  const delBtn = newCard.querySelector('[data-action="delete"]');
+                  if (delBtn) {
+                    delBtn.addEventListener('click', async () => {
+                      if (confirm('Delete this comms entry?')) {
+                        await dbDeleteEntry(entry.id);
+                        renderEntries();
+                      }
+                    });
+                  }
+                } else {
+                  renderEntries();
+                }
+              }
 
-    /* =========================================================================
-       6. Export CSV and Clear Log
-       ========================================================================= */
-    document.getElementById('btn-export-csv').addEventListener('click', async () => {
-      const entries = await dbGetAllEntries();
-      if (entries.length === 0) {
-        alert('Comms scratchpad is empty.');
-        return;
-      }
+              /* =========================================================================
+                 6. Export CSV and Clear Log
+                 6. Export (ZIP with Audio, CSV, JSON) and Import (Between Devices)
+                 ========================================================================= */
+              document.getElementById('btn-export-csv').addEventListener('click', async () => {
+                const entries = await dbGetAllEntries();
+                if (entries.length === 0) {
+                  alert('Comms scratchpad is empty.');
+                  return;
+                  const btnExportToggle = document.getElementById('btn-export-toggle');
+                  const exportDropdownMenu = document.getElementById('export-dropdown-menu');
+                  const btnExportZip = document.getElementById('btn-export-zip');
+                  const btnExportCsv = document.getElementById('btn-export-csv');
+                  const btnExportJson = document.getElementById('btn-export-json');
+                  const btnImportTrigger = document.getElementById('btn-import-trigger');
+                  const fileImportInput = document.getElementById('file-import-input');
 
-      // Sort chronological for formal log export
-      entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                  // Export Dropdown Toggle
+                  btnExportToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    exportDropdownMenu.classList.toggle('show');
+                  });
 
-      let csv = 'Entry,Timestamp,Type,Duration(s),Auto_Transcript,User_Notes\r\n';
-      entries.forEach((e, index) => {
-        const entryNum = index + 1;
-        const time = e.displayTime || '';
-        const type = e.audioBlob ? 'VOICE' : 'MANUAL';
-        const dur = e.durationSec || '';
-        const transcript = `"${(e.transcript || '').replace(/"/g, '""')}"`;
-        const notes = `"${(e.userNotes || '').replace(/"/g, '""')}"`;
-        csv += `${entryNum},${time},${type},${dur},${transcript},${notes}\r\n`;
-      });
+                  window.addEventListener('click', () => {
+                    if (exportDropdownMenu.classList.contains('show')) {
+                      exportDropdownMenu.classList.remove('show');
+                    }
+                  });
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const now = new Date();
-      const dateStr = now.toISOString().slice(0, 10);
-      a.href = url;
-      a.download = `SAR_Comms_Log_${dateStr}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
+                  // Sort chronological for formal log export
+                  entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                  function downloadBlob(blob, filename) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                  }
 
-    document.getElementById('btn-clear-log').addEventListener('click', async () => {
-      const entries = await dbGetAllEntries();
-      if (entries.length === 0) return;
-      if (confirm(`Clear all ${entries.length} log entries from the scratchpad?\n\nTip: You can export to CSV first before clearing.`)) {
-        await dbClearAll();
-        renderEntries();
-      }
-    });
+                  let csv = 'Entry,Timestamp,Type,Duration(s),Auto_Transcript,User_Notes\r\n';
+                  function generateCSV(entries) {
+                    let csv = 'Entry,Timestamp,Type,Duration(s),Auto_Transcript,User_Notes,Model_Used,Inference_s,RTF\r\n';
+                    entries.forEach((e, index) => {
+                      const entryNum = index + 1;
+                      const time = e.displayTime || '';
+                      const type = e.audioBlob ? 'VOICE' : 'MANUAL';
+                      const dur = e.durationSec || '';
+                      const transcript = `"${(e.transcript || '').replace(/"/g, '""')}"`;
+                      const notes = `"${(e.userNotes || '').replace(/"/g, '""')}"`;
+                      csv += `${entryNum},${time},${type},${dur},${transcript},${notes}\r\n`;
+                      const model = `"${(e.modelUsed || '').replace(/"/g, '""')}"`;
+                      const inferSec = e.inferenceSec || '';
+                      const rtf = e.rtf || '';
+                      csv += `${entryNum},${time},${type},${dur},${transcript},${notes},${model},${inferSec},${rtf}\r\n`;
+                    });
+                    return csv;
+                  }
 
-    /* =========================================================================
-       7. Settings Modal & Offline Model Pre-caching
-       ========================================================================= */
-    const settingsModal = document.getElementById('settings-modal');
-    const btnOpenSettings = document.getElementById('btn-open-settings');
-    const modalCloseBtn = document.getElementById('modal-close-btn');
-    const selectModel = document.getElementById('select-model');
-    const btnPrecache = document.getElementById('btn-precache');
-    const cacheProgressBox = document.getElementById('cache-progress-box');
-    const cacheProgressBar = document.getElementById('cache-progress-bar');
-    const cacheProgressStatus = document.getElementById('cache-progress-status');
-    const cacheProgressPercent = document.getElementById('cache-progress-percent');
+                  function blobToDataURL(blob) {
+                    return new Promise((resolve, reject) => {
+                      const reader = new FileReader();
+                      reader.onload = () => resolve(reader.result);
+                      reader.onerror = reject;
+                      reader.readAsDataURL(blob);
+                    });
+                  }
 
-    selectModel.value = currentModelId;
+                  function dataURLToBlob(dataURL) {
+                    const parts = dataURL.split(',');
+                    const mime = parts[0].match(/:(.*?);/)[1];
+                    const bstr = atob(parts[1]);
+                    let n = bstr.length;
+                    const u8arr = new Uint8Array(n);
+                    while (n--) {
+                      u8arr[n] = bstr.charCodeAt(n);
+                    }
+                    return new Blob([u8arr], { type: mime });
+                  }
 
-    btnOpenSettings.addEventListener('click', () => {
-      settingsModal.classList.add('active');
-    });
+                  // Export ZIP Archive (contains all raw audio files, CSV, and manifest.json)
+                  btnExportZip.addEventListener('click', async () => {
+                    exportDropdownMenu.classList.remove('show');
+                    const entries = await dbGetAllEntries();
+                    if (entries.length === 0) {
+                      alert('Comms scratchpad is empty.');
+                      return;
+                    }
 
-    modalCloseBtn.addEventListener('click', () => {
-      settingsModal.classList.remove('active');
-    });
+                    if (!window.JSZip) {
+                      alert('ZIP packaging module is still loading. Falling back to JSON backup with embedded audio.');
+                      btnExportJson.click();
+                      return;
+                    }
 
-    settingsModal.addEventListener('click', (e) => {
-      if (e.target === settingsModal) settingsModal.classList.remove('active');
-    });
+                    // Sort chronologically for formal archiving
+                    entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
-    selectModel.addEventListener('change', async (e) => {
-      currentModelId = e.target.value;
-      localStorage.setItem('sar_whisper_model', currentModelId);
-      transcriber = null; // reset to re-load on next speech
-      updateModelBadge('ready', `Model set to ${currentModelId.split('/')[1]}`);
-    });
+                    const zip = new window.JSZip();
+                    const audioFolder = zip.folder('audio');
+                    const manifestEntries = [];
 
-    btnPrecache.addEventListener('click', async () => {
-      btnPrecache.disabled = true;
-      cacheProgressBox.style.display = 'block';
-      cacheProgressBar.style.width = '0%';
-      cacheProgressStatus.textContent = 'Connecting to model repository...';
-      cacheProgressPercent.textContent = '0%';
+                    for (let i = 0; i < entries.length; i++) {
+                      const e = entries[i];
+                      let audioFileName = null;
+                      if (e.audioBlob) {
+                        const ext = e.audioBlob.type && e.audioBlob.type.includes('mp4') ? 'mp4' :
+                          (e.audioBlob.type && e.audioBlob.type.includes('wav') ? 'wav' : 'webm');
+                        audioFileName = `audio_${String(i + 1).padStart(3, '0')}_${e.id}.${ext}`;
+                        audioFolder.file(audioFileName, e.audioBlob);
+                      }
 
-      try {
-        await getTranscriber((p) => {
-          if (p.status === 'progress') {
-            const pct = Math.round(p.progress || 0);
-            cacheProgressBar.style.width = pct + '%';
-            cacheProgressPercent.textContent = pct + '%';
-            cacheProgressStatus.textContent = `Downloading ${p.file || 'model files'}...`;
-          } else if (p.status === 'done') {
-            cacheProgressStatus.textContent = `Loaded ${p.file || ''}`;
-          }
-        });
+                      manifestEntries.push({
+                        id: e.id,
+                        timestamp: e.timestamp,
+                        displayTime: e.displayTime,
+                        audioFileName: audioFileName,
+                        audioMime: e.audioBlob ? e.audioBlob.type : null,
+                        transcript: e.transcript,
+                        userNotes: e.userNotes,
+                        durationSec: e.durationSec,
+                        modelUsed: e.modelUsed || null,
+                        inferenceSec: e.inferenceSec || null,
+                        rtf: e.rtf || null
+                      });
+                    }
 
-        cacheProgressBar.style.width = '100%';
-        cacheProgressPercent.textContent = '100%';
-        cacheProgressStatus.textContent = 'Model successfully cached in browser storage for offline use!';
-        alert('Whisper model is fully cached! The web app will now transcribe offline in the field without internet.');
-      } catch (err) {
-        cacheProgressStatus.textContent = 'Failed to download model: ' + err.message;
-      } finally {
-        btnPrecache.disabled = false;
-      }
-    });
+                    const manifestObj = {
+                      app: 'SAR_Comms_Log',
+                      version: 1,
+                      exportedAt: new Date().toISOString(),
+                      totalEntries: manifestEntries.length,
+                      entries: manifestEntries
+                    };
 
-    /* =========================================================================
-       8. Initial Application Boot
-       ========================================================================= */
-    async function initApp() {
-      await renderEntries();
+                    zip.file('manifest.json', JSON.stringify(manifestObj, null, 2));
+                    zip.file('comms_log.csv', generateCSV(entries));
 
-      // Pre-warm AI pipeline in background if online
-      if (navigator.onLine) {
-        getTranscriber().catch(e => {
-          console.log('Background model pre-warm skipped or offline:', e);
-          updateModelBadge('ready', `Ready (${currentModelId.split('/')[1]})`);
-        });
-      } else {
-        updateModelBadge('ready', 'Offline Mode');
-      }
-    }
+                    const now = new Date();
+                    const dateStr = now.toISOString().slice(0, 10);
+                    const timeStr = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
 
-    initApp();
-  </script>
+                    const zipBlob = await zip.generateAsync({ type: 'blob' });
+                    downloadBlob(zipBlob, `SAR_Comms_Archive_${dateStr}_${timeStr}.zip`);
+                  });
+
+                  // Export CSV
+                  btnExportCsv.addEventListener('click', async () => {
+                    exportDropdownMenu.classList.remove('show');
+                    const entries = await dbGetAllEntries();
+                    if (entries.length === 0) {
+                      alert('Comms scratchpad is empty.');
+                      return;
+                    }
+                    entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    const csv = generateCSV(entries);
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const now = new Date();
+                    const dateStr = now.toISOString().slice(0, 10);
+                    a.href = url;
+                    a.download = `SAR_Comms_Log_${dateStr}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    downloadBlob(blob, `SAR_Comms_Log_${dateStr}.csv`);
+                  });
+
+                  // Export JSON Backup (Single file with audio as Data URLs)
+                  btnExportJson.addEventListener('click', async () => {
+                    exportDropdownMenu.classList.remove('show');
+                    const entries = await dbGetAllEntries();
+                    if (entries.length === 0) {
+                      alert('Comms scratchpad is empty.');
+                      return;
+                    }
+
+                    entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    const jsonEntries = [];
+                    for (const e of entries) {
+                      let audioDataUrl = null;
+                      if (e.audioBlob) {
+                        audioDataUrl = await blobToDataURL(e.audioBlob);
+                      }
+                      jsonEntries.push({
+                        id: e.id,
+                        timestamp: e.timestamp,
+                        displayTime: e.displayTime,
+                        audioDataUrl: audioDataUrl,
+                        audioMime: e.audioBlob ? e.audioBlob.type : null,
+                        transcript: e.transcript,
+                        userNotes: e.userNotes,
+                        durationSec: e.durationSec,
+                        modelUsed: e.modelUsed || null,
+                        inferenceSec: e.inferenceSec || null,
+                        rtf: e.rtf || null
+                      });
+                    }
+
+                    const backupObj = {
+                      app: 'SAR_Comms_Log',
+                      version: 1,
+                      exportedAt: new Date().toISOString(),
+                      entries: jsonEntries
+                    };
+
+                    const jsonStr = JSON.stringify(backupObj, null, 2);
+                    const blob = new Blob([jsonStr], { type: 'application/json' });
+                    const now = new Date();
+                    const dateStr = now.toISOString().slice(0, 10);
+                    downloadBlob(blob, `SAR_Comms_Backup_${dateStr}.json`);
+                  });
+
+                  // Import Trigger
+                  btnImportTrigger.addEventListener('click', () => {
+                    fileImportInput.value = '';
+                    fileImportInput.click();
+                  });
+
+                  fileImportInput.addEventListener('change', async (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+
+                    try {
+                      let parsedEntries = [];
+
+                      if (file.name.endsWith('.zip')) {
+                        if (!window.JSZip) {
+                          alert('ZIP unpacking module is not available. Please ensure network connection or import a .json backup file.');
+                          return;
+                        }
+                        const zip = await window.JSZip.loadAsync(file);
+                        const manifestFile = zip.file('manifest.json');
+                        if (!manifestFile) {
+                          throw new Error('Invalid archive: manifest.json not found in ZIP.');
+                        }
+                        const manifestText = await manifestFile.async('string');
+                        const manifestObj = JSON.parse(manifestText);
+                        const items = manifestObj.entries || [];
+
+                        for (const item of items) {
+                          let audioBlob = null;
+                          if (item.audioFileName) {
+                            const fileInZip = zip.file(`audio/${item.audioFileName}`) || zip.file(item.audioFileName);
+                            if (fileInZip) {
+                              audioBlob = await fileInZip.async('blob');
+                            }
+                          }
+                          parsedEntries.push({
+                            id: item.id || ('entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
+                            timestamp: item.timestamp || new Date().toISOString(),
+                            displayTime: item.displayTime || formatTime(new Date()),
+                            audioBlob: audioBlob,
+                            transcript: item.transcript || '',
+                            userNotes: item.userNotes || '',
+                            durationSec: item.durationSec || null,
+                            modelUsed: item.modelUsed || null,
+                            inferenceSec: item.inferenceSec || null,
+                            rtf: item.rtf || null,
+                            isTranscribing: false
+                          });
+                        }
+                      } else if (file.name.endsWith('.json')) {
+                        const text = await file.text();
+                        const json = JSON.parse(text);
+                        const items = Array.isArray(json) ? json : (json.entries || []);
+
+                        for (const item of items) {
+                          let audioBlob = null;
+                          if (item.audioDataUrl) {
+                            audioBlob = dataURLToBlob(item.audioDataUrl);
+                          }
+                          parsedEntries.push({
+                            id: item.id || ('entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
+                            timestamp: item.timestamp || new Date().toISOString(),
+                            displayTime: item.displayTime || formatTime(new Date()),
+                            audioBlob: audioBlob,
+                            transcript: item.transcript || '',
+                            userNotes: item.userNotes || '',
+                            durationSec: item.durationSec || null,
+                            modelUsed: item.modelUsed || null,
+                            inferenceSec: item.inferenceSec || null,
+                            rtf: item.rtf || null,
+                            isTranscribing: false
+                          });
+                        }
+                      } else {
+                        alert('Unsupported file format. Please select a .zip archive or .json backup file.');
+                        return;
+                      }
+
+                      if (parsedEntries.length === 0) {
+                        alert('No entries found in the selected file.');
+                        return;
+                      }
+
+                      const existing = await dbGetAllEntries();
+                      let shouldReplace = false;
+                      if (existing.length > 0) {
+                        const choice = confirm(
+                          `Import found ${parsedEntries.length} entries.\n\n` +
+                          `Click [OK] to MERGE with your existing ${existing.length} entries.\n` +
+                          `Click [Cancel] to REPLACE your existing entries with this file.`
+                        );
+                        if (!choice) {
+                          // User chose replace
+                          if (confirm('Are you sure you want to completely REPLACE all current log entries with the imported file?')) {
+                            await dbClearAll();
+                          } else {
+                            return; // aborted
+                          }
+                        }
+                      }
+
+                      for (const entry of parsedEntries) {
+                        await dbSaveEntry(entry);
+                      }
+
+                      await renderEntries();
+                      alert(`Successfully imported ${parsedEntries.length} comms entries!`);
+                    } catch (err) {
+                      console.error('Import failed:', err);
+                      alert('Failed to import file: ' + err.message);
+                    }
+                  });
+
+                  document.getElementById('btn-clear-log').addEventListener('click', async () => {
+                    const entries = await dbGetAllEntries();
+                    if (entries.length === 0) return;
+                    if (confirm(`Clear all ${entries.length} log entries from the scratchpad?\n\nTip: You can export to CSV first before clearing.`)) {
+                      if (confirm(`Clear all ${entries.length} log entries from the scratchpad?\n\nTip: You can export an archive first before clearing.`)) {
+                        await dbClearAll();
+                        renderEntries();
+                      }
+                    });
+
+                  /* =========================================================================
+                     7. Settings Modal & Offline Model Pre-caching
+                     7. Settings Modal, Nerd Mode & Offline Model Pre-caching
+                     ========================================================================= */
+                  const settingsModal = document.getElementById('settings-modal');
+                  const btnOpenSettings = document.getElementById('btn-open-settings');
+                  const modalCloseBtn = document.getElementById('modal-close-btn');
+                  const selectModel = document.getElementById('select-model');
+                  const btnPrecache = document.getElementById('btn-precache');
+                  const cacheProgressBox = document.getElementById('cache-progress-box');
+                  const cacheProgressBar = document.getElementById('cache-progress-bar');
+                  const cacheProgressStatus = document.getElementById('cache-progress-status');
+                  const cacheProgressPercent = document.getElementById('cache-progress-percent');
+                  const cacheProgressSub = document.getElementById('cache-progress-sub');
+                  const checkNerdMode = document.getElementById('check-nerd-mode');
+
+                  selectModel.value = currentModelId;
+                  checkNerdMode.checked = nerdModeEnabled;
+
+                  checkNerdMode.addEventListener('change', (e) => {
+                    nerdModeEnabled = e.target.checked;
+                    localStorage.setItem('sar_nerd_mode', nerdModeEnabled);
+                    renderEntries();
+                  });
+
+                  btnOpenSettings.addEventListener('click', () => {
+                    settingsModal.classList.add('active');
+                  });
+
+                  modalCloseBtn.addEventListener('click', () => {
+                    settingsModal.classList.remove('active');
+                  });
+
+                  settingsModal.addEventListener('click', (e) => {
+                    if (e.target === settingsModal) settingsModal.classList.remove('active');
+                  });
+
+                  selectModel.addEventListener('change', async (e) => {
+                    currentModelId = e.target.value;
+                    localStorage.setItem('sar_whisper_model', currentModelId);
+                    transcriber = null; // reset to re-load on next speech
+                    updateModelBadge('ready', `Model set to ${currentModelId.split('/')[1]}`);
+                  });
+
+                  btnPrecache.addEventListener('click', async () => {
+                    btnPrecache.disabled = true;
+                    cacheProgressBox.style.display = 'block';
+                    cacheProgressBar.style.width = '0%';
+                    cacheProgressStatus.textContent = 'Connecting to model repository...';
+                    cacheProgressPercent.textContent = '0%';
+                    cacheProgressSub.textContent = 'Discovering assets...';
+
+                    try {
+                      await getTranscriber((p) => {
+                        if (p.status === 'progress') {
+                          const pct = Math.round(p.progress || 0);
+                          cacheProgressBar.style.width = pct + '%';
+                          cacheProgressPercent.textContent = pct + '%';
+                          cacheProgressStatus.textContent = `Downloading ${p.file || 'model files'}...`;
+                        } else if (p.status === 'done') {
+                          cacheProgressStatus.textContent = `Loaded ${p.file || ''}`;
+                          await getTranscriber((info) => {
+                            if (info && info.percent !== undefined) {
+                              cacheProgressBar.style.width = info.percent + '%';
+                              cacheProgressPercent.textContent = info.percent + '%';
+                              cacheProgressStatus.textContent = info.statusText || 'Downloading assets...';
+                              cacheProgressSub.textContent = info.subText || '';
+                            }
+                          });
+
+                          cacheProgressBar.style.width = '100%';
+                          cacheProgressPercent.textContent = '100%';
+                          cacheProgressStatus.textContent = 'Model successfully cached in browser storage for offline use!';
+                          cacheProgressSub.textContent = 'All assets downloaded and verified.';
+                          alert('Whisper model is fully cached! The web app will now transcribe offline in the field without internet.');
+                        } catch (err) {
+                          cacheProgressStatus.textContent = 'Failed to download model: ' + err.message;
+                        } finally {
+                          btnPrecache.disabled = false;
+                        }
+                      });
+
+                      /* =========================================================================
+                         8. Initial Application Boot
+                         ========================================================================= */
+                      async function initApp() {
+                        await renderEntries();
+
+                        // Pre-warm AI pipeline in background if online
+                        if (navigator.onLine) {
+                          getTranscriber().catch(e => {
+                            console.log('Background model pre-warm skipped or offline:', e);
+                            updateModelBadge('ready', `Ready (${currentModelId.split('/')[1]})`);
+                          });
+                        } else {
+                          updateModelBadge('ready', 'Offline Mode');
+                        }
+                      }
+
+                      initApp();
+      </script>
 </body>
+
 </html>
