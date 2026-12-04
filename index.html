@@ -7,6 +7,7 @@
   <title>SAR Comms Tracker</title>
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📻</text></svg>">
+  <link rel="manifest" href="manifest.json">
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root {
@@ -55,6 +56,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
       position: sticky;
       top: 0;
       z-index: 50;
@@ -88,6 +91,7 @@
     .header-controls {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 0.5rem;
     }
 
@@ -756,53 +760,49 @@
         <span class="status-dot"></span>
         <span id="model-badge-text">Initializing AI...</span>
       </div>
-      <button id="btn-export-csv" class="btn" title="Export comms log to CSV">
-        <span>📥</span> Export CSV
 
-        <!-- Export Dropdown -->
-        <div class="dropdown">
-          <button id="btn-export-toggle" class="btn" title="Export comms log">
-            <span>📥</span> Export ▾
+      <!-- Export Dropdown -->
+      <div class="dropdown">
+        <button id="btn-export-toggle" class="btn" title="Export comms log">
+          <span>📥</span> Export ▾
+        </button>
+        <div id="export-dropdown-menu" class="dropdown-menu">
+          <button id="btn-export-zip" class="dropdown-item">
+            <span>📦</span>
+            <div>
+              <div>Export Archive (ZIP)</div>
+              <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Audio files + CSV + JSON</div>
+            </div>
           </button>
-          <div id="export-dropdown-menu" class="dropdown-menu">
-            <button id="btn-export-zip" class="dropdown-item">
-              <span>📦</span>
-              <div>
-                <div>Export Archive (ZIP)</div>
-                <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Audio files + CSV + JSON
-                </div>
-              </div>
-            </button>
-            <button id="btn-export-csv" class="dropdown-item">
-              <span>📊</span>
-              <div>
-                <div>Export CSV Only</div>
-                <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Spreadsheet for ICS logs
-                </div>
-              </div>
-            </button>
-            <button id="btn-export-json" class="dropdown-item">
-              <span>📄</span>
-              <div>
-                <div>Export JSON Backup</div>
-                <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Single portable backup</div>
-              </div>
-            </button>
-          </div>
+          <button id="btn-export-csv" class="dropdown-item">
+            <span>📊</span>
+            <div>
+              <div>Export CSV Only</div>
+              <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Spreadsheet for ICS logs</div>
+            </div>
+          </button>
+          <button id="btn-export-json" class="dropdown-item">
+            <span>📄</span>
+            <div>
+              <div>Export JSON Backup</div>
+              <div style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">Single portable backup</div>
+            </div>
+          </button>
         </div>
+      </div>
 
-        <!-- Import Button and Hidden File Input -->
-        <button id="btn-import-trigger" class="btn" title="Import comms archive from another device">
-          <span>📤</span> Import
-        </button>
-        <input type="file" id="file-import-input" accept=".zip,.json" style="display:none;" />
+      <!-- Import Button and Hidden File Input -->
+      <button id="btn-import-trigger" class="btn" title="Import comms archive from another device">
+        <span>📤</span> Import
+      </button>
+      <input type="file" id="file-import-input" accept=".zip,.json" style="display:none;" />
 
-        <button id="btn-clear-log" class="btn btn-danger" title="Clear all logs">
-          <span>🗑️</span> Clear
-        </button>
-        <button id="btn-open-settings" class="btn" title="Settings & Offline Models">
-          <span>⚙️</span>
-        </button>
+      <button id="btn-clear-log" class="btn btn-danger" title="Clear all logs">
+        <span>🗑️</span> Clear
+      </button>
+      <button id="btn-open-settings" class="btn" title="Settings & Offline Models">
+        <span>⚙️</span>
+      </button>
     </div>
   </header>
 
@@ -827,7 +827,7 @@
         <input type="text" id="manual-text-input" class="quick-text-input"
           placeholder="Or type a quick written log note here and press Enter..." autocomplete="off" />
         <button type="submit" class="btn" style="background:#1e293b; color:#fff; border-color:#1e293b;">
-          <span>➕</span> Log Note
+          <span style="font-weight:800; font-size:1rem; line-height:1;">+</span> Log Note
         </button>
       </form>
     </section>
@@ -877,57 +877,57 @@
           <button id="btn-precache" class="btn" style="width: 100%; font-weight:700;">
             📥 Download &amp; Cache Model Now
           </button>
-          <div id="cache-progress-box" style="display:none; margin-top:0.5rem;">
-            <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:0.25rem;">
-              <span id="cache-progress-status">Downloading...</span>
-              <span id="cache-progress-percent">0%</span>
-              <div id="cache-progress-box" style="display:none; margin-top:0.65rem;">
-                <div
-                  style="display:flex; justify-content:space-between; align-items:baseline; font-size:0.75rem; margin-bottom:0.35rem;">
-                  <span id="cache-progress-status"
-                    style="font-weight:600; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:75%;">Downloading...</span>
-                  <span id="cache-progress-percent" style="font-weight:700; color:var(--accent-blue);">0%</span>
-                </div>
-                <div class="progress-bar-container">
-                  <div id="cache-progress-bar" class="progress-bar-fill"></div>
-                </div>
-                <div id="cache-progress-sub" style="font-size:0.7rem; color:var(--text-muted); margin-top:0.35rem;">
-                  Asset 0 of 0
-                </div>
-              </div>
+          <div id="cache-progress-box" style="display:none; margin-top:0.65rem;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:baseline; font-size:0.75rem; margin-bottom:0.35rem;">
+              <span id="cache-progress-status"
+                style="font-weight:600; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:75%;">Downloading...</span>
+              <span id="cache-progress-percent" style="font-weight:700; color:var(--accent-blue);">0%</span>
             </div>
-
-            <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 0.85rem;">
-              <label class="form-label" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
-                <input type="checkbox" id="check-nerd-mode" style="width:16px; height:16px; cursor:pointer;" />
-                <span>Show "Nerd / Debug" Stats on Entries</span>
-              </label>
-              <div class="form-desc">
-                Displays the Whisper model name, transcription inference time (seconds), and Real-Time Factor (RTF) on
-                each log card.
-              </div>
+            <div class="progress-bar-container">
+              <div id="cache-progress-bar" class="progress-bar-fill"></div>
             </div>
-
-            <div class="form-group">
-              <label class="form-label">Storage &amp; Data Safety</label>
-              <div class="form-desc">
-                All audio recordings, auto-transcriptions, and user notes are stored locally in IndexedDB on this
-                device.
-                All audio recordings, auto-transcriptions, and user notes are stored locally in IndexedDB on this
-                device. Use <strong>Export Archive (ZIP)</strong> to back up or move logs to another device.
-              </div>
+            <div id="cache-progress-sub" style="font-size:0.7rem; color:var(--text-muted); margin-top:0.35rem;">
+              Asset 0 of 0
             </div>
           </div>
         </div>
+
+        <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 0.85rem;">
+          <label class="form-label" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+            <input type="checkbox" id="check-nerd-mode" style="width:16px; height:16px; cursor:pointer;" />
+            <span>Show "Nerd / Debug" Stats on Entries</span>
+          </label>
+          <div class="form-desc">
+            Displays the Whisper model name, transcription inference time (seconds), and Real-Time Factor (RTF) on
+            each log card.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Storage &amp; Data Safety</label>
+          <div class="form-desc">
+            All audio recordings, auto-transcriptions, and user notes are stored locally in IndexedDB on this
+            device. Use <strong>Export Archive (ZIP)</strong> to back up or move logs to another device.
+          </div>
+        </div>
       </div>
+    </div>
+  </div>
 
-      <!-- IndexedDB and Comms Application Logic -->
-      <script type="module">
-        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
-
-        // Configure Transformers.js to use browser Cache API
-        env.allowLocalModels = false;
-        env.useBrowserCache = true;
+  <!-- IndexedDB and Comms Application Logic -->
+  <script type="module">
+        let transformersLib = null;
+        async function loadTransformersLib() {
+          if (!transformersLib) {
+            const mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+            // Configure Transformers.js to use browser Cache API
+            mod.env.allowLocalModels = false;
+            mod.env.useBrowserCache = true;
+            transformersLib = mod;
+          }
+          return transformersLib;
+        }
 
         // Check file:// security warning
         if (window.location.protocol === 'file:') {
@@ -1116,13 +1116,9 @@
           });
 
           try {
+            const { pipeline } = await loadTransformersLib();
             const pipe = await pipeline('automatic-speech-recognition', currentModelId, {
               progress_callback: (p) => {
-                if (progressCallback) progressCallback(p);
-                if (p.status === 'progress' && p.file && p.file.endsWith('.onnx')) {
-                  const pct = Math.round(p.progress || 0);
-                  updateModelBadge('busy', `Loading Model ${pct}%`);
-                }
                 tracker.handle(p);
               }
             });
@@ -1248,190 +1244,174 @@
           }
         }
 
+        function releaseMicrophone() {
+          if (audioStream) {
+            try {
+              audioStream.getTracks().forEach(track => {
+                track.stop();
+              });
+            } catch (e) {
+              console.warn('Error releasing audio tracks:', e);
+            }
+            audioStream = null;
+          }
+          stopLiveAudioMeter();
+        }
+
         async function initAudioStream() {
-          if (!audioStream) {
-            function releaseMicrophone() {
-              if (audioStream) {
-                try {
-                  audioStream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                      echoCancellation: true,
-                      noiseSuppression: true,
-                      autoGainControl: true
-                    }
-          audioStream.getTracks().forEach(track => {
-                      track.stop();
-                    });
-                  } catch (err) {
-                    console.error('Microphone access denied or error:', err);
-                    alert('Microphone access is required for Push-to-Talk.\n\nNote: If opened as a local file (file://), browser security strictly forbids microphone access. Please use run.bat to launch via http://localhost.');
-                    throw err;
-                  } catch (e) {
-                    console.warn('Error releasing audio tracks:', e);
-                  }
-                  audioStream = null;
-                }
-      return audioStream;
-                stopLiveAudioMeter();
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
               }
+            });
+            audioStream = stream;
+            return stream;
+          } catch (err) {
+            console.error('Microphone access denied or error:', err);
+            releaseMicrophone();
+            alert('Microphone access is required for Push-to-Talk.\n\nNote: If opened as a local file (file://), browser security strictly forbids microphone access. Please use run.bat to launch via http://localhost.');
+            throw err;
+          }
+        }
 
-              async function initAudioStream() {
-                try {
-                  const stream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                      echoCancellation: true,
-                      noiseSuppression: true,
-                      autoGainControl: true
-                    }
-                  });
-                  audioStream = stream;
-                  return stream;
-                } catch (err) {
-                  console.error('Microphone access denied or error:', err);
-                  releaseMicrophone();
-                  alert('Microphone access is required for Push-to-Talk.\n\nNote: If opened as a local file (file://), browser security strictly forbids microphone access. Please use run.bat to launch via http://localhost.');
-                  throw err;
-                }
-              }
+        function startLiveAudioMeter(stream) {
+          try {
+            audioMeterCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioMeterCtx.createMediaStreamSource(stream);
+            analyserNode = audioMeterCtx.createAnalyser();
+            analyserNode.fftSize = 64;
+            source.connect(analyserNode);
 
-              function startLiveAudioMeter(stream) {
-                try {
-                  audioMeterCtx = new (window.AudioContext || window.webkitAudioContext)();
-                  const source = audioMeterCtx.createMediaStreamSource(stream);
-                  analyserNode = audioMeterCtx.createAnalyser();
-                  analyserNode.fftSize = 64;
-                  source.connect(analyserNode);
+            const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+            const updateMeter = () => {
+              if (!isRecording) return;
+              analyserNode.getByteFrequencyData(dataArray);
+              let sum = 0;
+              for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+              const avg = sum / dataArray.length;
+              // Dynamically scale glow and border on PTT button
+              const glow = Math.min(24, Math.round((avg / 255) * 24));
+              pttBtn.style.boxShadow = `0 0 0 ${8 + glow / 2}px rgba(239, 68, 68, ${0.25 + glow / 60}), 0 8px 24px rgba(220, 38, 38, 0.4)`;
+              animFrameId = requestAnimationFrame(updateMeter);
+            };
+            updateMeter();
+          } catch (e) {
+            console.warn('Audio meter initialization skipped:', e);
+          }
+        }
 
-                  const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
-                  const updateMeter = () => {
-                    if (!isRecording) return;
-                    analyserNode.getByteFrequencyData(dataArray);
-                    let sum = 0;
-                    for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-                    const avg = sum / dataArray.length;
-                    // Dynamically scale glow and border on PTT button
-                    const glow = Math.min(24, Math.round((avg / 255) * 24));
-                    pttBtn.style.boxShadow = `0 0 0 ${8 + glow / 2}px rgba(239, 68, 68, ${0.25 + glow / 60}), 0 8px 24px rgba(220, 38, 38, 0.4)`;
-                    animFrameId = requestAnimationFrame(updateMeter);
-                  };
-                  updateMeter();
-                } catch (e) {
-                  console.warn('Audio meter initialization skipped:', e);
-                }
-              }
+        function stopLiveAudioMeter() {
+          if (animFrameId) cancelAnimationFrame(animFrameId);
+          if (audioMeterCtx && audioMeterCtx.state !== 'closed') {
+            audioMeterCtx.close().catch(() => { });
+          }
+          audioMeterCtx = null;
+          analyserNode = null;
+          pttBtn.style.boxShadow = '';
+        }
 
-              function stopLiveAudioMeter() {
-                if (animFrameId) cancelAnimationFrame(animFrameId);
-                if (audioMeterCtx && audioMeterCtx.state !== 'closed') {
-                  audioMeterCtx.close().catch(() => { });
-                  try { audioMeterCtx.close(); } catch (e) { }
-                }
-                audioMeterCtx = null;
-                analyserNode = null;
-                pttBtn.style.boxShadow = '';
-              }
+        async function startRecording() {
+          if (isRecording) return;
+          try {
+            const stream = await initAudioStream();
+            audioChunks = [];
 
-              async function startRecording() {
-                if (isRecording) return;
-                try {
-                  const stream = await initAudioStream();
-                  audioChunks = [];
+            // Pick best supported MIME type
+            let mimeType = 'audio/webm';
+            if (!MediaRecorder.isTypeSupported('audio/webm')) {
+              if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+              else if (MediaRecorder.isTypeSupported('audio/ogg')) mimeType = 'audio/ogg';
+            }
 
-                  // Pick best supported MIME type
-                  let mimeType = 'audio/webm';
-                  if (!MediaRecorder.isTypeSupported('audio/webm')) {
-                    if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
-                    else if (MediaRecorder.isTypeSupported('audio/ogg')) mimeType = 'audio/ogg';
-                  }
+            mediaRecorder = new MediaRecorder(stream, { mimeType });
+            mediaRecorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) audioChunks.push(e.data);
+            };
 
-                  mediaRecorder = new MediaRecorder(stream, { mimeType });
-                  mediaRecorder.ondataavailable = (e) => {
-                    if (e.data && e.data.size > 0) audioChunks.push(e.data);
-                  };
+            mediaRecorder.onstart = () => {
+              isRecording = true;
+              recordingStartTime = Date.now();
+              playBeep(920, 0.05); // Mic click tone
+              pttBtn.classList.add('recording');
+              pttLabel.textContent = 'TRANSMITTING';
+              pttSub.textContent = 'Release when finished';
+              pttTimer.textContent = '00:00';
 
-                  mediaRecorder.onstart = () => {
-                    isRecording = true;
-                    recordingStartTime = Date.now();
-                    playBeep(920, 0.05); // Mic click tone
-                    pttBtn.classList.add('recording');
-                    pttLabel.textContent = 'TRANSMITTING';
-                    pttSub.textContent = 'Release when finished';
-                    pttTimer.textContent = '00:00';
+              timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+                const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                const s = String(elapsed % 60).padStart(2, '0');
+                pttTimer.textContent = `${m}:${s}`;
+              }, 250);
 
-                    timerInterval = setInterval(() => {
-                      const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
-                      const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
-                      const s = String(elapsed % 60).padStart(2, '0');
-                      pttTimer.textContent = `${m}:${s}`;
-                    }, 250);
+              startLiveAudioMeter(stream);
+            };
 
-                    startLiveAudioMeter(stream);
-                  };
+            mediaRecorder.start(100);
+          } catch (e) {
+            console.error('Could not start recording:', e);
+            releaseMicrophone();
+          }
+        }
 
-                  mediaRecorder.start(100);
-                } catch (e) {
-                  console.error('Could not start recording:', e);
-                  releaseMicrophone();
-                }
-              }
+        async function stopRecording() {
+          if (!isRecording || !mediaRecorder) {
+            releaseMicrophone();
+            return;
+          }
 
-              async function stopRecording() {
-                if (!isRecording || !mediaRecorder) return;
-                if (!isRecording || !mediaRecorder) {
-                  releaseMicrophone();
-                  return;
-                }
+          const duration = (Date.now() - recordingStartTime) / 1000;
+          isRecording = false;
+          playBeep(640, 0.06); // Release roger tone
+          clearInterval(timerInterval);
+          stopLiveAudioMeter();
 
-                const duration = (Date.now() - recordingStartTime) / 1000;
-                isRecording = false;
-                playBeep(640, 0.06); // Release roger tone
-                clearInterval(timerInterval);
-                stopLiveAudioMeter();
+          pttBtn.classList.remove('recording');
+          pttLabel.textContent = 'HOLD TO TALK';
+          pttSub.textContent = 'Press & Hold to Dictate';
 
-                pttBtn.classList.remove('recording');
-                pttLabel.textContent = 'HOLD TO TALK';
-                pttSub.textContent = 'Press & Hold to Dictate';
+          mediaRecorder.onstop = async () => {
+            // Instantly release microphone hardware so other apps (keyboard dictation) can use it
+            releaseMicrophone();
 
-                mediaRecorder.onstop = async () => {
-                  // Instantly release microphone hardware so other apps (keyboard dictation) can use it
-                  releaseMicrophone();
+            if (duration < 0.4) {
+              // Accidental quick tap, ignore
+              return;
+            }
 
-                  if (duration < 0.4) {
-                    // Accidental quick tap, ignore
-                    return;
-                  }
+            const mimeType = mediaRecorder.mimeType || 'audio/webm';
+            const audioBlob = new Blob(audioChunks, { type: mimeType });
 
-                  const mimeType = mediaRecorder.mimeType || 'audio/webm';
-                  const audioBlob = new Blob(audioChunks, { type: mimeType });
+            // Create new entry
+            const entryId = 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+            const now = new Date();
+            const newEntry = {
+              id: entryId,
+              timestamp: now.toISOString(),
+              displayTime: formatTime(now),
+              audioBlob: audioBlob,
+              transcript: '',
+              userNotes: '',
+              isTranscribing: true,
+              durationSec: duration.toFixed(1)
+            };
 
-                  // Create new entry
-                  const entryId = 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-                  const now = new Date();
-                  const newEntry = {
-                    id: entryId,
-                    timestamp: now.toISOString(),
-                    displayTime: formatTime(now),
-                    audioBlob: audioBlob,
-                    transcript: '',
-                    userNotes: '',
-                    isTranscribing: true,
-                    durationSec: duration.toFixed(1)
-                  };
+            await dbSaveEntry(newEntry);
+            renderEntries();
 
-                  await dbSaveEntry(newEntry);
-                  renderEntries();
+            // Trigger Whisper transcription in background
+            transcribeAudio(audioBlob, entryId);
+          };
 
-                  // Trigger Whisper transcription in background
-                  transcribeAudio(audioBlob, entryId);
-                };
-
-                mediaRecorder.stop();
-                try {
-                  mediaRecorder.stop();
-                } catch (e) {
-                  releaseMicrophone();
-                }
-              }
+          try {
+            mediaRecorder.stop();
+          } catch (e) {
+            releaseMicrophone();
+          }
+        }
 
               // PTT Mouse Events
               pttBtn.addEventListener('mousedown', (e) => {
@@ -1680,446 +1660,417 @@
                 }
               }
 
-              /* =========================================================================
-                 6. Export CSV and Clear Log
-                 6. Export (ZIP with Audio, CSV, JSON) and Import (Between Devices)
-                 ========================================================================= */
-              document.getElementById('btn-export-csv').addEventListener('click', async () => {
-                const entries = await dbGetAllEntries();
-                if (entries.length === 0) {
-                  alert('Comms scratchpad is empty.');
-                  return;
-                  const btnExportToggle = document.getElementById('btn-export-toggle');
-                  const exportDropdownMenu = document.getElementById('export-dropdown-menu');
-                  const btnExportZip = document.getElementById('btn-export-zip');
-                  const btnExportCsv = document.getElementById('btn-export-csv');
-                  const btnExportJson = document.getElementById('btn-export-json');
-                  const btnImportTrigger = document.getElementById('btn-import-trigger');
-                  const fileImportInput = document.getElementById('file-import-input');
+        /* =========================================================================
+           6. Export (ZIP with Audio, CSV, JSON) and Import (Between Devices)
+           ========================================================================= */
+        const btnExportToggle = document.getElementById('btn-export-toggle');
+        const exportDropdownMenu = document.getElementById('export-dropdown-menu');
+        const btnExportZip = document.getElementById('btn-export-zip');
+        const btnExportCsv = document.getElementById('btn-export-csv');
+        const btnExportJson = document.getElementById('btn-export-json');
+        const btnImportTrigger = document.getElementById('btn-import-trigger');
+        const fileImportInput = document.getElementById('file-import-input');
 
-                  // Export Dropdown Toggle
-                  btnExportToggle.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    exportDropdownMenu.classList.toggle('show');
-                  });
+        // Export Dropdown Toggle
+        btnExportToggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          exportDropdownMenu.classList.toggle('show');
+        });
 
-                  window.addEventListener('click', () => {
-                    if (exportDropdownMenu.classList.contains('show')) {
-                      exportDropdownMenu.classList.remove('show');
-                    }
-                  });
+        window.addEventListener('click', () => {
+          if (exportDropdownMenu.classList.contains('show')) {
+            exportDropdownMenu.classList.remove('show');
+          }
+        });
 
-                  // Sort chronological for formal log export
-                  entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-                  function downloadBlob(blob, filename) {
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = filename;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
+        function downloadBlob(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        function generateCSV(entries) {
+          let csv = 'Entry,Timestamp,Type,Duration(s),Auto_Transcript,User_Notes,Model_Used,Inference_s,RTF\r\n';
+          entries.forEach((e, index) => {
+            const entryNum = index + 1;
+            const time = e.displayTime || '';
+            const type = e.audioBlob ? 'VOICE' : 'MANUAL';
+            const dur = e.durationSec || '';
+            const transcript = `"${(e.transcript || '').replace(/"/g, '""')}"`;
+            const notes = `"${(e.userNotes || '').replace(/"/g, '""')}"`;
+            const model = `"${(e.modelUsed || '').replace(/"/g, '""')}"`;
+            const inferSec = e.inferenceSec || '';
+            const rtf = e.rtf || '';
+            csv += `${entryNum},${time},${type},${dur},${transcript},${notes},${model},${inferSec},${rtf}\r\n`;
+          });
+          return csv;
+        }
+
+        function blobToDataURL(blob) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        }
+
+        function dataURLToBlob(dataURL) {
+          const parts = dataURL.split(',');
+          const mime = parts[0].match(/:(.*?);/)[1];
+          const bstr = atob(parts[1]);
+          let n = bstr.length;
+          const u8arr = new Uint8Array(n);
+          while (n--) {
+            u8arr[n] = bstr.charCodeAt(n);
+          }
+          return new Blob([u8arr], { type: mime });
+        }
+
+        // Export ZIP Archive (contains all raw audio files, CSV, and manifest.json)
+        btnExportZip.addEventListener('click', async () => {
+          exportDropdownMenu.classList.remove('show');
+          const entries = await dbGetAllEntries();
+          if (entries.length === 0) {
+            alert('Comms scratchpad is empty.');
+            return;
+          }
+
+          if (!window.JSZip) {
+            alert('ZIP packaging module is still loading. Falling back to JSON backup with embedded audio.');
+            btnExportJson.click();
+            return;
+          }
+
+          // Sort chronologically for formal archiving
+          entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+          const zip = new window.JSZip();
+          const audioFolder = zip.folder('audio');
+          const manifestEntries = [];
+
+          for (let i = 0; i < entries.length; i++) {
+            const e = entries[i];
+            let audioFileName = null;
+            if (e.audioBlob) {
+              const ext = e.audioBlob.type && e.audioBlob.type.includes('mp4') ? 'mp4' :
+                (e.audioBlob.type && e.audioBlob.type.includes('wav') ? 'wav' : 'webm');
+              audioFileName = `audio_${String(i + 1).padStart(3, '0')}_${e.id}.${ext}`;
+              audioFolder.file(audioFileName, e.audioBlob);
+            }
+
+            manifestEntries.push({
+              id: e.id,
+              timestamp: e.timestamp,
+              displayTime: e.displayTime,
+              audioFileName: audioFileName,
+              audioMime: e.audioBlob ? e.audioBlob.type : null,
+              transcript: e.transcript,
+              userNotes: e.userNotes,
+              durationSec: e.durationSec,
+              modelUsed: e.modelUsed || null,
+              inferenceSec: e.inferenceSec || null,
+              rtf: e.rtf || null
+            });
+          }
+
+          const manifestObj = {
+            app: 'SAR_Comms_Log',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            totalEntries: manifestEntries.length,
+            entries: manifestEntries
+          };
+
+          zip.file('manifest.json', JSON.stringify(manifestObj, null, 2));
+          zip.file('comms_log.csv', generateCSV(entries));
+
+          const now = new Date();
+          const dateStr = now.toISOString().slice(0, 10);
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          downloadBlob(zipBlob, `SAR_Comms_Archive_${dateStr}_${timeStr}.zip`);
+        });
+
+        // Export CSV
+        btnExportCsv.addEventListener('click', async () => {
+          exportDropdownMenu.classList.remove('show');
+          const entries = await dbGetAllEntries();
+          if (entries.length === 0) {
+            alert('Comms scratchpad is empty.');
+            return;
+          }
+          entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+          const csv = generateCSV(entries);
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const now = new Date();
+          const dateStr = now.toISOString().slice(0, 10);
+          downloadBlob(blob, `SAR_Comms_Log_${dateStr}.csv`);
+        });
+
+        // Export JSON Backup (Single file with audio as Data URLs)
+        btnExportJson.addEventListener('click', async () => {
+          exportDropdownMenu.classList.remove('show');
+          const entries = await dbGetAllEntries();
+          if (entries.length === 0) {
+            alert('Comms scratchpad is empty.');
+            return;
+          }
+
+          entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+          const jsonEntries = [];
+          for (const e of entries) {
+            let audioDataUrl = null;
+            if (e.audioBlob) {
+              audioDataUrl = await blobToDataURL(e.audioBlob);
+            }
+            jsonEntries.push({
+              id: e.id,
+              timestamp: e.timestamp,
+              displayTime: e.displayTime,
+              audioDataUrl: audioDataUrl,
+              audioMime: e.audioBlob ? e.audioBlob.type : null,
+              transcript: e.transcript,
+              userNotes: e.userNotes,
+              durationSec: e.durationSec,
+              modelUsed: e.modelUsed || null,
+              inferenceSec: e.inferenceSec || null,
+              rtf: e.rtf || null
+            });
+          }
+
+          const backupObj = {
+            app: 'SAR_Comms_Log',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            entries: jsonEntries
+          };
+
+          const jsonStr = JSON.stringify(backupObj, null, 2);
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const now = new Date();
+          const dateStr = now.toISOString().slice(0, 10);
+          downloadBlob(blob, `SAR_Comms_Backup_${dateStr}.json`);
+        });
+
+        // Import Trigger
+        btnImportTrigger.addEventListener('click', () => {
+          fileImportInput.value = '';
+          fileImportInput.click();
+        });
+
+        fileImportInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          try {
+            let parsedEntries = [];
+
+            if (file.name.endsWith('.zip')) {
+              if (!window.JSZip) {
+                alert('ZIP unpacking module is not available. Please ensure network connection or import a .json backup file.');
+                return;
+              }
+              const zip = await window.JSZip.loadAsync(file);
+              const manifestFile = zip.file('manifest.json');
+              if (!manifestFile) {
+                throw new Error('Invalid archive: manifest.json not found in ZIP.');
+              }
+              const manifestText = await manifestFile.async('string');
+              const manifestObj = JSON.parse(manifestText);
+              const items = manifestObj.entries || [];
+
+              for (const item of items) {
+                let audioBlob = null;
+                if (item.audioFileName) {
+                  const fileInZip = zip.file(`audio/${item.audioFileName}`) || zip.file(item.audioFileName);
+                  if (fileInZip) {
+                    audioBlob = await fileInZip.async('blob');
                   }
+                }
+                parsedEntries.push({
+                  id: item.id || ('entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
+                  timestamp: item.timestamp || new Date().toISOString(),
+                  displayTime: item.displayTime || formatTime(new Date()),
+                  audioBlob: audioBlob,
+                  transcript: item.transcript || '',
+                  userNotes: item.userNotes || '',
+                  durationSec: item.durationSec || null,
+                  modelUsed: item.modelUsed || null,
+                  inferenceSec: item.inferenceSec || null,
+                  rtf: item.rtf || null,
+                  isTranscribing: false
+                });
+              }
+            } else if (file.name.endsWith('.json')) {
+              const text = await file.text();
+              const json = JSON.parse(text);
+              const items = Array.isArray(json) ? json : (json.entries || []);
 
-                  let csv = 'Entry,Timestamp,Type,Duration(s),Auto_Transcript,User_Notes\r\n';
-                  function generateCSV(entries) {
-                    let csv = 'Entry,Timestamp,Type,Duration(s),Auto_Transcript,User_Notes,Model_Used,Inference_s,RTF\r\n';
-                    entries.forEach((e, index) => {
-                      const entryNum = index + 1;
-                      const time = e.displayTime || '';
-                      const type = e.audioBlob ? 'VOICE' : 'MANUAL';
-                      const dur = e.durationSec || '';
-                      const transcript = `"${(e.transcript || '').replace(/"/g, '""')}"`;
-                      const notes = `"${(e.userNotes || '').replace(/"/g, '""')}"`;
-                      csv += `${entryNum},${time},${type},${dur},${transcript},${notes}\r\n`;
-                      const model = `"${(e.modelUsed || '').replace(/"/g, '""')}"`;
-                      const inferSec = e.inferenceSec || '';
-                      const rtf = e.rtf || '';
-                      csv += `${entryNum},${time},${type},${dur},${transcript},${notes},${model},${inferSec},${rtf}\r\n`;
-                    });
-                    return csv;
-                  }
+              for (const item of items) {
+                let audioBlob = null;
+                if (item.audioDataUrl) {
+                  audioBlob = dataURLToBlob(item.audioDataUrl);
+                }
+                parsedEntries.push({
+                  id: item.id || ('entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
+                  timestamp: item.timestamp || new Date().toISOString(),
+                  displayTime: item.displayTime || formatTime(new Date()),
+                  audioBlob: audioBlob,
+                  transcript: item.transcript || '',
+                  userNotes: item.userNotes || '',
+                  durationSec: item.durationSec || null,
+                  modelUsed: item.modelUsed || null,
+                  inferenceSec: item.inferenceSec || null,
+                  rtf: item.rtf || null,
+                  isTranscribing: false
+                });
+              }
+            } else {
+              alert('Unsupported file format. Please select a .zip archive or .json backup file.');
+              return;
+            }
 
-                  function blobToDataURL(blob) {
-                    return new Promise((resolve, reject) => {
-                      const reader = new FileReader();
-                      reader.onload = () => resolve(reader.result);
-                      reader.onerror = reject;
-                      reader.readAsDataURL(blob);
-                    });
-                  }
+            if (parsedEntries.length === 0) {
+              alert('No entries found in the selected file.');
+              return;
+            }
 
-                  function dataURLToBlob(dataURL) {
-                    const parts = dataURL.split(',');
-                    const mime = parts[0].match(/:(.*?);/)[1];
-                    const bstr = atob(parts[1]);
-                    let n = bstr.length;
-                    const u8arr = new Uint8Array(n);
-                    while (n--) {
-                      u8arr[n] = bstr.charCodeAt(n);
-                    }
-                    return new Blob([u8arr], { type: mime });
-                  }
+            const existing = await dbGetAllEntries();
+            if (existing.length > 0) {
+              const choice = confirm(
+                `Import found ${parsedEntries.length} entries.\n\n` +
+                `Click [OK] to MERGE with your existing ${existing.length} entries.\n` +
+                `Click [Cancel] to REPLACE your existing entries with this file.`
+              );
+              if (!choice) {
+                // User chose replace
+                if (confirm('Are you sure you want to completely REPLACE all current log entries with the imported file?')) {
+                  await dbClearAll();
+                } else {
+                  return; // aborted
+                }
+              }
+            }
 
-                  // Export ZIP Archive (contains all raw audio files, CSV, and manifest.json)
-                  btnExportZip.addEventListener('click', async () => {
-                    exportDropdownMenu.classList.remove('show');
-                    const entries = await dbGetAllEntries();
-                    if (entries.length === 0) {
-                      alert('Comms scratchpad is empty.');
-                      return;
-                    }
+            for (const entry of parsedEntries) {
+              await dbSaveEntry(entry);
+            }
 
-                    if (!window.JSZip) {
-                      alert('ZIP packaging module is still loading. Falling back to JSON backup with embedded audio.');
-                      btnExportJson.click();
-                      return;
-                    }
+            await renderEntries();
+            alert(`Successfully imported ${parsedEntries.length} comms entries!`);
+          } catch (err) {
+            console.error('Import failed:', err);
+            alert('Failed to import file: ' + err.message);
+          }
+        });
 
-                    // Sort chronologically for formal archiving
-                    entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+        document.getElementById('btn-clear-log').addEventListener('click', async () => {
+          const entries = await dbGetAllEntries();
+          if (entries.length === 0) return;
+          if (confirm(`Clear all ${entries.length} log entries from the scratchpad?\n\nTip: You can export an archive first before clearing.`)) {
+            await dbClearAll();
+            renderEntries();
+          }
+        });
 
-                    const zip = new window.JSZip();
-                    const audioFolder = zip.folder('audio');
-                    const manifestEntries = [];
+        /* =========================================================================
+           7. Settings Modal, Nerd Mode & Offline Model Pre-caching
+           ========================================================================= */
+        const settingsModal = document.getElementById('settings-modal');
+        const btnOpenSettings = document.getElementById('btn-open-settings');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const selectModel = document.getElementById('select-model');
+        const btnPrecache = document.getElementById('btn-precache');
+        const cacheProgressBox = document.getElementById('cache-progress-box');
+        const cacheProgressBar = document.getElementById('cache-progress-bar');
+        const cacheProgressStatus = document.getElementById('cache-progress-status');
+        const cacheProgressPercent = document.getElementById('cache-progress-percent');
+        const cacheProgressSub = document.getElementById('cache-progress-sub');
+        const checkNerdMode = document.getElementById('check-nerd-mode');
 
-                    for (let i = 0; i < entries.length; i++) {
-                      const e = entries[i];
-                      let audioFileName = null;
-                      if (e.audioBlob) {
-                        const ext = e.audioBlob.type && e.audioBlob.type.includes('mp4') ? 'mp4' :
-                          (e.audioBlob.type && e.audioBlob.type.includes('wav') ? 'wav' : 'webm');
-                        audioFileName = `audio_${String(i + 1).padStart(3, '0')}_${e.id}.${ext}`;
-                        audioFolder.file(audioFileName, e.audioBlob);
-                      }
+        selectModel.value = currentModelId;
+        checkNerdMode.checked = nerdModeEnabled;
 
-                      manifestEntries.push({
-                        id: e.id,
-                        timestamp: e.timestamp,
-                        displayTime: e.displayTime,
-                        audioFileName: audioFileName,
-                        audioMime: e.audioBlob ? e.audioBlob.type : null,
-                        transcript: e.transcript,
-                        userNotes: e.userNotes,
-                        durationSec: e.durationSec,
-                        modelUsed: e.modelUsed || null,
-                        inferenceSec: e.inferenceSec || null,
-                        rtf: e.rtf || null
-                      });
-                    }
+        checkNerdMode.addEventListener('change', (e) => {
+          nerdModeEnabled = e.target.checked;
+          localStorage.setItem('sar_nerd_mode', nerdModeEnabled);
+          renderEntries();
+        });
 
-                    const manifestObj = {
-                      app: 'SAR_Comms_Log',
-                      version: 1,
-                      exportedAt: new Date().toISOString(),
-                      totalEntries: manifestEntries.length,
-                      entries: manifestEntries
-                    };
+        btnOpenSettings.addEventListener('click', () => {
+          settingsModal.classList.add('active');
+        });
 
-                    zip.file('manifest.json', JSON.stringify(manifestObj, null, 2));
-                    zip.file('comms_log.csv', generateCSV(entries));
+        modalCloseBtn.addEventListener('click', () => {
+          settingsModal.classList.remove('active');
+        });
 
-                    const now = new Date();
-                    const dateStr = now.toISOString().slice(0, 10);
-                    const timeStr = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) settingsModal.classList.remove('active');
+        });
 
-                    const zipBlob = await zip.generateAsync({ type: 'blob' });
-                    downloadBlob(zipBlob, `SAR_Comms_Archive_${dateStr}_${timeStr}.zip`);
-                  });
+        selectModel.addEventListener('change', async (e) => {
+          currentModelId = e.target.value;
+          localStorage.setItem('sar_whisper_model', currentModelId);
+          transcriber = null; // reset to re-load on next speech
+          updateModelBadge('ready', `Model set to ${currentModelId.split('/')[1]}`);
+        });
 
-                  // Export CSV
-                  btnExportCsv.addEventListener('click', async () => {
-                    exportDropdownMenu.classList.remove('show');
-                    const entries = await dbGetAllEntries();
-                    if (entries.length === 0) {
-                      alert('Comms scratchpad is empty.');
-                      return;
-                    }
-                    entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-                    const csv = generateCSV(entries);
-                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    const now = new Date();
-                    const dateStr = now.toISOString().slice(0, 10);
-                    a.href = url;
-                    a.download = `SAR_Comms_Log_${dateStr}.csv`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                    downloadBlob(blob, `SAR_Comms_Log_${dateStr}.csv`);
-                  });
+        btnPrecache.addEventListener('click', async () => {
+          btnPrecache.disabled = true;
+          cacheProgressBox.style.display = 'block';
+          cacheProgressBar.style.width = '0%';
+          cacheProgressStatus.textContent = 'Connecting to model repository...';
+          cacheProgressPercent.textContent = '0%';
+          cacheProgressSub.textContent = 'Discovering assets...';
 
-                  // Export JSON Backup (Single file with audio as Data URLs)
-                  btnExportJson.addEventListener('click', async () => {
-                    exportDropdownMenu.classList.remove('show');
-                    const entries = await dbGetAllEntries();
-                    if (entries.length === 0) {
-                      alert('Comms scratchpad is empty.');
-                      return;
-                    }
+          try {
+            await getTranscriber((info) => {
+              if (info && info.percent !== undefined) {
+                cacheProgressBar.style.width = info.percent + '%';
+                cacheProgressPercent.textContent = info.percent + '%';
+                cacheProgressStatus.textContent = info.statusText || 'Downloading assets...';
+                cacheProgressSub.textContent = info.subText || '';
+              }
+            });
 
-                    entries.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-                    const jsonEntries = [];
-                    for (const e of entries) {
-                      let audioDataUrl = null;
-                      if (e.audioBlob) {
-                        audioDataUrl = await blobToDataURL(e.audioBlob);
-                      }
-                      jsonEntries.push({
-                        id: e.id,
-                        timestamp: e.timestamp,
-                        displayTime: e.displayTime,
-                        audioDataUrl: audioDataUrl,
-                        audioMime: e.audioBlob ? e.audioBlob.type : null,
-                        transcript: e.transcript,
-                        userNotes: e.userNotes,
-                        durationSec: e.durationSec,
-                        modelUsed: e.modelUsed || null,
-                        inferenceSec: e.inferenceSec || null,
-                        rtf: e.rtf || null
-                      });
-                    }
+            cacheProgressBar.style.width = '100%';
+            cacheProgressPercent.textContent = '100%';
+            cacheProgressStatus.textContent = 'Model successfully cached in browser storage for offline use!';
+            cacheProgressSub.textContent = 'All assets downloaded and verified.';
+            alert('Whisper model is fully cached! The web app will now transcribe offline in the field without internet.');
+          } catch (err) {
+            cacheProgressStatus.textContent = 'Failed to download model: ' + err.message;
+          } finally {
+            btnPrecache.disabled = false;
+          }
+        });
 
-                    const backupObj = {
-                      app: 'SAR_Comms_Log',
-                      version: 1,
-                      exportedAt: new Date().toISOString(),
-                      entries: jsonEntries
-                    };
+        /* =========================================================================
+           8. Initial Application Boot
+           ========================================================================= */
+        async function initApp() {
+          await renderEntries();
 
-                    const jsonStr = JSON.stringify(backupObj, null, 2);
-                    const blob = new Blob([jsonStr], { type: 'application/json' });
-                    const now = new Date();
-                    const dateStr = now.toISOString().slice(0, 10);
-                    downloadBlob(blob, `SAR_Comms_Backup_${dateStr}.json`);
-                  });
+          // Pre-warm AI pipeline in background if online
+          if (navigator.onLine) {
+            getTranscriber().catch(e => {
+              console.log('Background model pre-warm skipped or offline:', e);
+              updateModelBadge('ready', `Ready (${currentModelId.split('/')[1]})`);
+            });
+          } else {
+            updateModelBadge('ready', 'Offline Mode');
+          }
+        }
 
-                  // Import Trigger
-                  btnImportTrigger.addEventListener('click', () => {
-                    fileImportInput.value = '';
-                    fileImportInput.click();
-                  });
-
-                  fileImportInput.addEventListener('change', async (e) => {
-                    const file = e.target.files && e.target.files[0];
-                    if (!file) return;
-
-                    try {
-                      let parsedEntries = [];
-
-                      if (file.name.endsWith('.zip')) {
-                        if (!window.JSZip) {
-                          alert('ZIP unpacking module is not available. Please ensure network connection or import a .json backup file.');
-                          return;
-                        }
-                        const zip = await window.JSZip.loadAsync(file);
-                        const manifestFile = zip.file('manifest.json');
-                        if (!manifestFile) {
-                          throw new Error('Invalid archive: manifest.json not found in ZIP.');
-                        }
-                        const manifestText = await manifestFile.async('string');
-                        const manifestObj = JSON.parse(manifestText);
-                        const items = manifestObj.entries || [];
-
-                        for (const item of items) {
-                          let audioBlob = null;
-                          if (item.audioFileName) {
-                            const fileInZip = zip.file(`audio/${item.audioFileName}`) || zip.file(item.audioFileName);
-                            if (fileInZip) {
-                              audioBlob = await fileInZip.async('blob');
-                            }
-                          }
-                          parsedEntries.push({
-                            id: item.id || ('entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
-                            timestamp: item.timestamp || new Date().toISOString(),
-                            displayTime: item.displayTime || formatTime(new Date()),
-                            audioBlob: audioBlob,
-                            transcript: item.transcript || '',
-                            userNotes: item.userNotes || '',
-                            durationSec: item.durationSec || null,
-                            modelUsed: item.modelUsed || null,
-                            inferenceSec: item.inferenceSec || null,
-                            rtf: item.rtf || null,
-                            isTranscribing: false
-                          });
-                        }
-                      } else if (file.name.endsWith('.json')) {
-                        const text = await file.text();
-                        const json = JSON.parse(text);
-                        const items = Array.isArray(json) ? json : (json.entries || []);
-
-                        for (const item of items) {
-                          let audioBlob = null;
-                          if (item.audioDataUrl) {
-                            audioBlob = dataURLToBlob(item.audioDataUrl);
-                          }
-                          parsedEntries.push({
-                            id: item.id || ('entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
-                            timestamp: item.timestamp || new Date().toISOString(),
-                            displayTime: item.displayTime || formatTime(new Date()),
-                            audioBlob: audioBlob,
-                            transcript: item.transcript || '',
-                            userNotes: item.userNotes || '',
-                            durationSec: item.durationSec || null,
-                            modelUsed: item.modelUsed || null,
-                            inferenceSec: item.inferenceSec || null,
-                            rtf: item.rtf || null,
-                            isTranscribing: false
-                          });
-                        }
-                      } else {
-                        alert('Unsupported file format. Please select a .zip archive or .json backup file.');
-                        return;
-                      }
-
-                      if (parsedEntries.length === 0) {
-                        alert('No entries found in the selected file.');
-                        return;
-                      }
-
-                      const existing = await dbGetAllEntries();
-                      let shouldReplace = false;
-                      if (existing.length > 0) {
-                        const choice = confirm(
-                          `Import found ${parsedEntries.length} entries.\n\n` +
-                          `Click [OK] to MERGE with your existing ${existing.length} entries.\n` +
-                          `Click [Cancel] to REPLACE your existing entries with this file.`
-                        );
-                        if (!choice) {
-                          // User chose replace
-                          if (confirm('Are you sure you want to completely REPLACE all current log entries with the imported file?')) {
-                            await dbClearAll();
-                          } else {
-                            return; // aborted
-                          }
-                        }
-                      }
-
-                      for (const entry of parsedEntries) {
-                        await dbSaveEntry(entry);
-                      }
-
-                      await renderEntries();
-                      alert(`Successfully imported ${parsedEntries.length} comms entries!`);
-                    } catch (err) {
-                      console.error('Import failed:', err);
-                      alert('Failed to import file: ' + err.message);
-                    }
-                  });
-
-                  document.getElementById('btn-clear-log').addEventListener('click', async () => {
-                    const entries = await dbGetAllEntries();
-                    if (entries.length === 0) return;
-                    if (confirm(`Clear all ${entries.length} log entries from the scratchpad?\n\nTip: You can export to CSV first before clearing.`)) {
-                      if (confirm(`Clear all ${entries.length} log entries from the scratchpad?\n\nTip: You can export an archive first before clearing.`)) {
-                        await dbClearAll();
-                        renderEntries();
-                      }
-                    });
-
-                  /* =========================================================================
-                     7. Settings Modal & Offline Model Pre-caching
-                     7. Settings Modal, Nerd Mode & Offline Model Pre-caching
-                     ========================================================================= */
-                  const settingsModal = document.getElementById('settings-modal');
-                  const btnOpenSettings = document.getElementById('btn-open-settings');
-                  const modalCloseBtn = document.getElementById('modal-close-btn');
-                  const selectModel = document.getElementById('select-model');
-                  const btnPrecache = document.getElementById('btn-precache');
-                  const cacheProgressBox = document.getElementById('cache-progress-box');
-                  const cacheProgressBar = document.getElementById('cache-progress-bar');
-                  const cacheProgressStatus = document.getElementById('cache-progress-status');
-                  const cacheProgressPercent = document.getElementById('cache-progress-percent');
-                  const cacheProgressSub = document.getElementById('cache-progress-sub');
-                  const checkNerdMode = document.getElementById('check-nerd-mode');
-
-                  selectModel.value = currentModelId;
-                  checkNerdMode.checked = nerdModeEnabled;
-
-                  checkNerdMode.addEventListener('change', (e) => {
-                    nerdModeEnabled = e.target.checked;
-                    localStorage.setItem('sar_nerd_mode', nerdModeEnabled);
-                    renderEntries();
-                  });
-
-                  btnOpenSettings.addEventListener('click', () => {
-                    settingsModal.classList.add('active');
-                  });
-
-                  modalCloseBtn.addEventListener('click', () => {
-                    settingsModal.classList.remove('active');
-                  });
-
-                  settingsModal.addEventListener('click', (e) => {
-                    if (e.target === settingsModal) settingsModal.classList.remove('active');
-                  });
-
-                  selectModel.addEventListener('change', async (e) => {
-                    currentModelId = e.target.value;
-                    localStorage.setItem('sar_whisper_model', currentModelId);
-                    transcriber = null; // reset to re-load on next speech
-                    updateModelBadge('ready', `Model set to ${currentModelId.split('/')[1]}`);
-                  });
-
-                  btnPrecache.addEventListener('click', async () => {
-                    btnPrecache.disabled = true;
-                    cacheProgressBox.style.display = 'block';
-                    cacheProgressBar.style.width = '0%';
-                    cacheProgressStatus.textContent = 'Connecting to model repository...';
-                    cacheProgressPercent.textContent = '0%';
-                    cacheProgressSub.textContent = 'Discovering assets...';
-
-                    try {
-                      await getTranscriber((p) => {
-                        if (p.status === 'progress') {
-                          const pct = Math.round(p.progress || 0);
-                          cacheProgressBar.style.width = pct + '%';
-                          cacheProgressPercent.textContent = pct + '%';
-                          cacheProgressStatus.textContent = `Downloading ${p.file || 'model files'}...`;
-                        } else if (p.status === 'done') {
-                          cacheProgressStatus.textContent = `Loaded ${p.file || ''}`;
-                          await getTranscriber((info) => {
-                            if (info && info.percent !== undefined) {
-                              cacheProgressBar.style.width = info.percent + '%';
-                              cacheProgressPercent.textContent = info.percent + '%';
-                              cacheProgressStatus.textContent = info.statusText || 'Downloading assets...';
-                              cacheProgressSub.textContent = info.subText || '';
-                            }
-                          });
-
-                          cacheProgressBar.style.width = '100%';
-                          cacheProgressPercent.textContent = '100%';
-                          cacheProgressStatus.textContent = 'Model successfully cached in browser storage for offline use!';
-                          cacheProgressSub.textContent = 'All assets downloaded and verified.';
-                          alert('Whisper model is fully cached! The web app will now transcribe offline in the field without internet.');
-                        } catch (err) {
-                          cacheProgressStatus.textContent = 'Failed to download model: ' + err.message;
-                        } finally {
-                          btnPrecache.disabled = false;
-                        }
-                      });
-
-                      /* =========================================================================
-                         8. Initial Application Boot
-                         ========================================================================= */
-                      async function initApp() {
-                        await renderEntries();
-
-                        // Pre-warm AI pipeline in background if online
-                        if (navigator.onLine) {
-                          getTranscriber().catch(e => {
-                            console.log('Background model pre-warm skipped or offline:', e);
-                            updateModelBadge('ready', `Ready (${currentModelId.split('/')[1]})`);
-                          });
-                        } else {
-                          updateModelBadge('ready', 'Offline Mode');
-                        }
-                      }
-
-                      initApp();
+        initApp();
       </script>
 </body>
 
